@@ -202,7 +202,7 @@ with st.sidebar:
 # =====================================
 # 6. GROQ AI CONFIGURATION & SCHOOL-WIDE INTELLIGENCE
 # =====================================
-MODEL_NAME = "openai/gpt-oss-120b"
+MODEL_NAME = "meta-llama/llama-4-scout-17b-16e-instruct"
 if not groq_api_key:
     st.warning("⚠️ Tafadhali weka Groq API Key yako kwenye Sidebar.")
     st.stop()
