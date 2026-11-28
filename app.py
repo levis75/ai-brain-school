@@ -97,7 +97,7 @@ def load_history(username):
     c.execute("SELECT role, content, image_url FROM chat_history WHERE username=?", (username,))
     rows = c.fetchall()
     conn.close()
-    return [{"role": row[0], "content": row[1], "image_url": row[2]} for row in rows]
+    return [{"role": row[0], "content": row[1]} for row in rows]
 def save_grade(student_name, subject, score, total, teacher_name):
     conn = sqlite3.connect('somaplay_database.db')
     c = conn.cursor()
