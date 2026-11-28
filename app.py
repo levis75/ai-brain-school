@@ -1,10 +1,10 @@
 import streamlit as st
 from groq import Groq
 from ddgs import DDGS
-import speech_recognition as sr
+# import speech_recognition as sr
 from gtts import gTTS
 import io
-from pydub import AudioSegment
+# from pydub import AudioSegment
 import os
 import tempfile
 import hashlib
