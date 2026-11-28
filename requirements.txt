@@ -1,6 +1,4 @@
 streamlit
 groq
-ddgs
-SpeachRecognition
+duckduckgo-search
 gTTS
-pydub
