@@ -16,47 +16,98 @@ import datetime
 st.set_page_config(page_title="AI Brain School", page_icon="🏫", layout="wide")
 page_bg_img = '''
 <style>
+/* MAIN BACKGROUND */
 [data-testid="stAppViewContainer"] {
-    background-image: linear-gradient(rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.75)), url("https://images.unsplash.com/photo-1577896851231-70ef18881754?q=80&w=2070&auto=format&fit=crop");
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-attachment: fixed;
+    background: linear-gradient(
+        135deg,
+        #07152E,
+        #102D52,
+        #164E80
+    );
 }
-[data-testid="stHeader"] { background: rgba(0,0,0,0); }
+/* HEADER */
+[data-testid="stHeader"] {
+    background: rgba(7, 21, 46, 0.9);
+}
+/* MAIN CONTENT */
 [data-testid="stMainBlockContainer"] {
-    background-color: rgba(15, 23, 42, 0.85);
-    border-radius: 15px;
+    background: rgba(11, 31, 58, 0.88);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    border-radius: 20px;
     padding: 2rem;
     margin-top: 1rem;
-    color: #FFFFFF;
+    color: white;
 }
-[data-testid="stSidebar"] { background-color: rgba(15, 23, 42, 0.94); }
-h1, h2, h3, p, label, .stMarkdown { color: #FFFFFF !important; }
-/* =========================================
-   MAREKEBISHO YA RANGI ZA VIBOKSI VYOTE (INPUTS & TEXT AREAS)
-   ========================================= */
-/* Kubadilisha rangi ya maandishi kwenye viboksi vidogo, vikubwa, na vya mazungumzo */
+/* SIDEBAR */
+[data-testid="stSidebar"] {
+    background: #0B1F3A;
+}
+/* HEADINGS */
+h1, h2, h3 {
+    color: #7DD3FC !important;
+    font-weight: 800 !important;
+}
+/* NORMAL TEXT */
+p, label, .stMarkdown {
+    color: #FFFFFF !important;
+}
+/* INPUT BOXES */
 input, textarea {
-    color: #000000 !important; /* Maandishi yawe meusi */
-    -webkit-text-fill-color: #000000 !important; /* Inasaidia kwenye browsers zingine */
-    background-color: #FFFFFF !important; /* Mandhari ya kisanduku yawe meupe */
-    caret-color: #000000 !important; /* Kionyeshi (cursor) kiwe cheusi */
-}
-/* Kubadilisha rangi ya maandishi ya mwanzo (Placeholder) */
-::placeholder {
-    color: #555555 !important;
-    opacity: 1; 
-}
-/* Kubadilisha rangi ya viboksi vya kuchagua (Selectbox) */
-div[data-baseweb="select"] > div {
-    color: #000000 !important;
     background-color: #FFFFFF !important;
+    color: #102D52 !important;
+    border-radius: 10px !important;
 }
-/* Kubadilisha rangi ya jina la kisanduku (Label) ili lisionekane kama limefichwa */
-.stTextInput label, .stTextArea label, .stSelectbox label {
-    color: #FFFFFF !important; 
+/* SELECT BOXES */
+div[data-baseweb="select"] > div {
+    background-color: #FFFFFF !important;
+    color: #102D52 !important;
+    border-radius: 10px !important;
+}
+/* BUTTONS */
+.stButton > button {
+    background: linear-gradient(
+        90deg,
+        #1565C0,
+        #38BDF8
+    );
+    color: white !important;
+    border: none;
+    border-radius: 12px;
     font-weight: bold;
+    padding: 0.6rem 1.2rem;
+    transition: 0.3s;
+}
+/* BUTTON HOVER */
+.stButton > button:hover {
+    background: #0284C7;
+    border: 1px solid white;
+    transform: translateY(-2px);
+}
+/* CARDS */
+[data-testid="stMetric"] {
+    background: rgba(21, 101, 192, 0.18);
+    border: 1px solid rgba(125, 211, 252, 0.3);
+    padding: 18px;
+    border-radius: 15px;
+}
+/* TABS */
+button[data-baseweb="tab"] {
+    color: #FFFFFF !important;
+    font-weight: bold;
+}
+/* DIVIDERS */
+hr {
+    border-color: rgba(125, 211, 252, 0.4);
+}
+/* MOBILE FRIENDLY */
+@media (max-width: 768px) {
+    [data-testid="stMainBlockContainer"] {
+        padding: 1rem;
+        border-radius: 12px;
+    }
+    h1 {
+        font-size: 1.8rem !important;
+    }
 }
 </style>
 '''
