@@ -36,6 +36,9 @@ h1, h2, h3, p, label, .stMarkdown { color: #FFFFFF !important; }
 /* =========================================
    MAREKEBISHO YA RANGI ZA VIBOKSI VYOTE (INPUTS & TEXT AREAS)
    ========================================= */
+   [data-testid="stAlert"] p, [data-testid="stAlert"] div {
+    color: #111827 !important;
+}
 /* Kubadilisha rangi ya maandishi kwenye viboksi vidogo, vikubwa, na vya mazungumzo */
 input, textarea {
     color: #000000 !important; /* Maandishi yawe meusi */
