@@ -105,7 +105,6 @@ input, textarea, div[data-baseweb="select"] > div {
     transform: translateY(-2px) !important;
     box-shadow: 0 6px 20px rgba(6, 182, 212, 0.6) !important;
 }
-
 /* ALERTS / INFO BOXES (Maandishi ya "Karibu tena" yasomeke wazi) */
 [data-testid="stAlert"] {
     background-color: #E0F2FE !important;
@@ -124,7 +123,6 @@ input, textarea, div[data-baseweb="select"] > div {
     padding: 12px !important;
     margin-bottom: 10px !important;
 }
-
 /* TABS */
 button[data-baseweb="tab"] {
     color: #CBD5E1 !important;
@@ -437,151 +435,4 @@ with tab1:
                 save_message(st.session_state.user_name, "assistant", full_response, None)
                 st.session_state.messages.append({"role": "assistant", "content": full_response, "image_url": None})
             except Exception as e:
-                st.error(f"Groq API Error: {e}")
-# -------------------------------------
-# TAB 2: AI AUTOMATION
-# -------------------------------------
-with tab2:
-    st.header("⚡ AI Automation Center")
-    st.caption(f"Zana za kurahisisha kazi kwa: **{st.session_state.user_role}** • Ngazi: **{level}**")
-    task = st.selectbox("Chagua Zana / Select Tool:", [
-        "📚 Tengeneza Notes / Lesson Notes", 
-        "📝 Tengeneza Mtihani / Quiz", 
-        "✉️ Andaa Barua / Draft Letter", 
-        "📅 Tengeneza Ratiba / Timetable", 
-        "🎤 Andaa Hotuba / Speech Writing"
-    ])
-    topic = st.text_input("Weka Mada au Maelezo / Enter Topic or Details:", placeholder="Mfano: Photosynthesis, Mtihani wa Hesabu, Barua ya Mzazi...")
-    if st.button("🚀 Tengeneza Sasa / Generate Now", use_container_width=True):
-        if topic.strip():
-            with st.spinner("AI inatengeneza kazi yako..."):
-                try:
-                    auto_prompt = f"Act as a professional school assistant. Generate {task} for '{topic}' for the {level} level. Reply strictly in {language}."
-                    response = groq_client.chat.completions.create(model=MODEL_NAME, messages=[{"role": "user", "content": auto_prompt}])
-                    output_text = response.choices[0].message.content
-                    st.success("✅ Kazi Imekamilika!")
-                    st.markdown(f"""
-                    <div style="background: rgba(30, 58, 138, 0.45); border: 1px solid #38BDF8; border-radius: 16px; padding: 18px; margin: 12px 0;">
-                    {output_text}
-                    </div>
-                    """, unsafe_allow_html=True)
-                    st.download_button("📥 Pakua Faili (.txt)", data=output_text, file_name="AI_Brain_Document.txt", mime="text/plain", use_container_width=True)
-                except Exception as e:
-                    st.error(f"Hitilafu: {e}")
-        else:
-            st.warning("⚠️ Tafadhali weka maelezo au mada kwanza.")
-# -------------------------------------
-# TAB 3: SHULE SOLUTION HUB
-# -------------------------------------
-with tab3:
-    st.header("🧠 Shule Solution Hub (Mshauri wa AI)")
-    st.caption(f"Mshauri wako binafsi kama: **{st.session_state.user_role}**")    
-    challenge = st.text_area("Eleza Changamoto Yako Hapa:", placeholder="Andika changamoto ya masomo, uongozi, nidhamu, au usimamizi wa shule...", height=120)
-    if st.button("🔍 Chambua na Nipe Suluhisho", use_container_width=True):
-        if challenge.strip() == "":
-            st.warning("⚠️ Tafadhali andika changamoto yako kwanza.")
-        else:
-            with st.spinner("AI inachambua changamoto yako..."):
-                solution_prompt = f"Wewe ni mshauri mkuu wa elimu. Mtumiaji ni {st.session_state.user_role}. Changamoto: '{challenge}'. Ngazi: {level}. Toa uchambuzi wa chanzo, hatua 3-5 za vitendo, na ushauri. Jibu kwa {language}."
-                try:
-                    response = groq_client.chat.completions.create(model=MODEL_NAME, messages=[{"role": "user", "content": solution_prompt}])
-                    result = response.choices[0].message.content
-                    st.success("✅ Suluhisho Limeandaliwa!")
-                    st.markdown(f"""
-                    <div style="background: rgba(30, 58, 138, 0.45); border: 1px solid #38BDF8; border-radius: 16px; padding: 18px; margin: 12px 0;">
-                    {result}
-                    </div>
-                    """, unsafe_allow_html=True)
-                    st.download_button("📥 Pakua Mpango (.txt)", data=result, file_name="Suluhisho_la_Changamoto.txt", mime="text/plain", use_container_width=True)
-                except Exception as e:
-                    st.error(f"Hitilafu: {e}")
-# -------------------------------------
-# TAB 4: PARENT & CAREER HUB
-# -------------------------------------
-with tab4:
-    st.header("👨‍👩‍👧 Parent & Career Hub")
-    col_pc1, col_pc2 = st.columns(2)
-    with col_pc1:
-        st.subheader("📝 Andaa Ripoti ya Mzazi")
-        student_name_input = st.text_input("Jina la Mwanafunzi:", placeholder="Mfano: Amina Juma", key="parent_student_input")
-        teacher_notes = st.text_area("Maelezo mafupi ya maendeleo:", placeholder="Mfano: Ana bidii kwenye Sayansi, anahitaji mazoezi zaidi ya Kiingereza...")
-        if st.button("📄 Andaa Ripoti", use_container_width=True):
-            if student_name_input.strip() and teacher_notes.strip():
-                with st.spinner("Inaandaa ripoti..."):
-                    try:
-                        report_prompt = f"Andika ripoti nzuri ya maendeleo kwa mzazi wa {student_name_input}. Maelezo: '{teacher_notes}'. Jibu kwa {language}."
-                        response = groq_client.chat.completions.create(model=MODEL_NAME, messages=[{"role": "user", "content": report_prompt}])
-                        rep_text = response.choices[0].message.content
-                        st.success("✅ Ripoti Imekamilika!")
-                        st.markdown(rep_text)
-                        st.download_button("📥 Pakua Ripoti", data=rep_text, file_name=f"Ripoti_{student_name_input}.txt", mime="text/plain", use_container_width=True)
-                    except Exception as e:
-                        st.error(f"Hitilafu: {e}")
-            else:
-                st.warning("⚠️ Tafadhali jaza jina la mwanafunzi na maelezo.")      
-    with col_pc2:
-        st.subheader("🎓 Ushauri wa Kazi (Career)")
-        interests = st.text_area("Unapenda nini au una vipaji gani?", placeholder="Mfano: Napenda kompyuta, hesabu, kusaidia wagonjwa, au kuchora...")
-        if st.button("🌟 Nipe Ushauri wa Kazi", use_container_width=True):
-            if interests.strip():
-                with st.spinner("Inatafuta ushauri bora..."):
-                    try:
-                        career_prompt = f"Mshauri wa kazi kwa mwanafunzi wa {level}. Anapenda: '{interests}'. Pendekeza kazi 3, masomo ya kuzingatia, na kwa nini. Jibu kwa {language}."
-                        response = groq_client.chat.completions.create(model=MODEL_NAME, messages=[{"role": "user", "content": career_prompt}])
-                        st.success("✅ Ushauri Umekamilika!")
-                        st.markdown(response.choices[0].message.content)
-                    except Exception as e:
-                        st.error(f"Hitilafu: {e}")
-            else:
-                st.warning("⚠️ Tafadhali andika unachopenda kwanza.")
-# -------------------------------------
-# TAB 5: GRADING & ANALYSIS
-# -------------------------------------
-with tab5:
-    st.header("📊 Mfumo wa Alama na Uchambuzi")
-    if st.session_state.user_role not in ["Mwalimu (Teacher)", "Mkuu wa Shule (Principal)"]:
-        st.warning("⚠️ Sehemu hii imetengenezwa kwa ajili ya Walimu na Wakuu wa Shule pekee.")
-    else:
-        col_g1, col_g2 = st.columns(2)
-        with col_g1:
-            g_student_name = st.text_input("Jina la Mwanafunzi:", placeholder="Mfano: Brian Otieno", key="grading_student_input")
-            subject_input = st.text_input("Somo:", placeholder="Mfano: Mathematics / Kiswahili")
-        with col_g2:
-            score_input = st.number_input("Alama Alizopata:", min_value=0.0, max_value=100.0, step=1.0)
-            total_input = st.number_input("Jumla ya Alama:", min_value=1.0, max_value=100.0, value=20.0, step=1.0)
-        if st.button("💾 Hifadhi Alama", use_container_width=True):
-            if g_student_name.strip() and subject_input.strip():
-                save_grade(g_student_name, subject_input, score_input, total_input, st.session_state.user_name)
-                st.success(f"✅ Alama za {g_student_name} zimehifadhiwa!")
-            else:
-                st.error("⚠️ Tafadhali jaza jina la mwanafunzi na somo.")
-        st.divider()
-        st.subheader("📋 Historia ya Alama")
-        past_grades = get_grades(st.session_state.user_name)
-        if past_grades:
-            for s_name, subj, sc, tot, dt in past_grades:
-                pct = round((sc / tot) * 100, 1)
-                st.markdown(f"""
-                <div style="background: rgba(15, 35, 70, 0.7); border-left: 4px solid #38BDF8; padding: 10px 15px; border-radius: 10px; margin-bottom: 8px;">
-                    <b>👤 {s_name}</b> • {subj} — Alama: <b>{sc}/{tot} ({pct}%)</b> <span style="float:right; color:#93C5FD; font-size:0.85rem;">{dt}</span>
-                </div>
-                """, unsafe_allow_html=True)
-        else:
-            st.info("ℹ️ Bado hujaweka alama yoyote.") 
-        st.divider()
-        st.subheader("🧠 AI Remedial Analysis (Uchambuzi wa Kumsaidia Mwanafunzi)")
-        if past_grades:
-            student_names_only = list({s_name for s_name, _, _, _, _ in past_grades})
-            selected_student = st.selectbox("Chagua Mwanafunzi:", student_names_only)
-            if st.button("🚀 Chambua na Nipe Ushauri", use_container_width=True):
-                grades_summary = "".join([f"- {subj}: {sc}/{tot}\n" for s_name, subj, sc, tot, _ in past_grades if s_name == selected_student])
-                with st.spinner("AI inachambua alama..."):
-                    analysis_prompt = f"Mwalimu mtaalamu. Mwanafunzi: {selected_student}. Alama: {grades_summary}. Toa mpango wa kumsaidia. Jibu kwa {language}."
-                    try:
-                        response = groq_client.chat.completions.create(model=MODEL_NAME, messages=[{"role": "user", "content": analysis_prompt}])
-                        result_text = response.choices[0].message.content
-                        st.success("✅ Uchambuzi Umekamilika!")
-                        st.markdown(result_text)
-                        st.download_button("📥 Pakua Mpango", data=result_text, file_name=f"Plan_{selected_student}.txt", mime="text/plain", use_container_width=True)
-                    except Exception as e:
-                        st.error(f"Hitilafu: {e}")
+                st.error(f"Groq API Error: 
