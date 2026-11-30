@@ -391,41 +391,26 @@ tab1, tab2, tab3, tab4, tab5 = st.tabs([
 # TAB 1: CHAT & LEARN
 # -------------------------------------
 with tab1:
+    prompt = None
     if len(st.session_state.messages) > 0:
         st.info("👋 Karibu tena! Nimekumbuka mazungumzo yetu ya nyuma.")
+    else:
+        st.markdown("#### ✨ Anza kwa kubonyeza hapa au andika swali lako chini:")
+        q1, q2, q3 = st.columns(3)
+        if q1.button("📚 Nisaidie Homework", use_container_width=True):
+            prompt = "Nisaidie kufanya homework yangu hatua kwa hatua."
+        if q2.button("📝 Maswali ya Mazoezi", use_container_width=True):
+            prompt = "Nitengenezee maswali 5 mafupi ya kujipima kulingana na ngazi yangu."
+        if q3.button("💡 Nifundishe Mada Mpya", use_container_width=True):
+            prompt = "Nipendekezee mada muhimu ya kujifunza leo na unifundishe kwa ufupi."
     for message in st.session_state.messages:
         with st.chat_message(message["role"]):
             st.markdown(message["content"])
             if message.get("image_url"):
                 st.image(message["image_url"], width=350)
-    audio_value = st.audio_input("Bonyeza maikrofoni kuzungumza nami...")
-    prompt = None
-    if audio_value:
-        audio_bytes = audio_value.getvalue()
-        audio_hash = hashlib.sha256(audio_bytes).hexdigest()
-        if audio_hash != st.session_state.last_audio_hash:
-            st.session_state.last_audio_hash = audio_hash
-            st.info(f"Inasikiliza kwa lugha ya {language}...")
-            try:
-                with tempfile.NamedTemporaryFile(delete=False, suffix=".webm") as tmp_file:
-                    tmp_file.write(audio_bytes)
-                    tmp_file_path = tmp_file.name
-                audio = AudioSegment.from_file(tmp_file_path)
-                wav_path = tmp_file_path + ".wav"
-                audio.export(wav_path, format="wav", parameters=["-acodec", "pcm_s16le"])
-                r = sr.Recognizer()
-                with sr.AudioFile(wav_path) as source:
-                    r.adjust_for_ambient_noise(source, duration=0.5)
-                    audio_data = r.record(source)
-                    sr_lang_code = get_sr_lang(language)
-                    prompt = r.recognize_google(audio_data, language=sr_lang_code)
-                st.success(f"Umesema: {prompt}")
-                os.remove(tmp_file_path)
-                os.remove(wav_path)
-            except Exception as e:
-                st.error(f"Sauti haijaeleweka: {e}")
     text_input = st.chat_input("Andika swali lako au changamoto yako hapa...")
-    if text_input: prompt = text_input
+    if text_input:
+        prompt = text_input
     if prompt:
         save_message(st.session_state.user_name, "user", prompt)
         st.session_state.messages.append({"role": "user", "content": prompt})
