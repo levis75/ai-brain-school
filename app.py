@@ -292,13 +292,17 @@ with st.sidebar:
         st.image(st.session_state.user_pic, width=120, caption="Profile Yako")
     else:
         st.info("👤 Hakuna picha ya profile.")
-    st.write(f"👤 **{st.session_state.user_name}**")
-    st.write(f"🏷️ *{st.session_state.user_role}*")
-    groq_api_key = st.text_input("Groq API Key:", type="password", value="" + st.secrets.get("GROQ_API_KEY","") + "")
-    if st.button("🚪 Toka (Logout)", use_container_width=True):
-        st.session_state.logged_in = False
-        st.session_state.messages = [] 
-        st.rerun()
+        st.write(f"👤 **{st.session_state.user_name}**")
+        st.write(f"🏷️ *{st.session_state.user_role}*")
+try:
+    groq_api_key = st.secrets["GROQ_API_KEY"]
+except Exception:
+    st.error("⚠️ API Key haijapatikana. Tafadhali wasiliana na msanidi programu.")
+    st.stop()
+if st.button("🚪 Toka (Logout)", use_container_width=True):
+    st.session_state.logged_in = False
+    st.session_state.messages = [] 
+    st.rerun()
     st.divider()
     curriculum = st.selectbox("Mtaala / Curriculum:", [
         "🇰🇪 Kenya (CBC / CBET / KNEC)",
