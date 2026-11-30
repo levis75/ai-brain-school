@@ -15,6 +15,34 @@ import datetime
 # =====================================
 st.set_page_config(page_title="AI Brain School", page_icon="🎓", layout="wide")
 page_bg_img = '''
+/* WELCOME BANNER CARD */
+.welcome-card {
+    background: linear-gradient(90deg, rgba(37, 99, 235, 0.35) 0%, rgba(6, 182, 212, 0.25) 100%);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    border-radius: 18px;
+    padding: 18px 22px;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+/* CHAT INPUT BOX FIX */
+[data-testid="stChatInput"] {
+    background-color: rgba(15, 35, 70, 0.95) !important;
+    border: 2px solid #38BDF8 !important;
+    border-radius: 16px !important;
+}
+[data-testid="stChatInput"] textarea {
+    color: #0F172A !important;
+    background-color: #FFFFFF !important;
+}
+/* AUDIO INPUT BOX FIX */
+[data-testid="stAudioInput"] {
+    background-color: rgba(30, 58, 138, 0.5) !important;
+    border: 1px solid #38BDF8 !important;
+    border-radius: 14px !important;
+    padding: 8px !important;
+}
 <style>
 /* MAIN BACKGROUND - Rangi ya Bluu ya Kisasa yenye Mng'ao */
 [data-testid="stAppViewContainer"] {
