@@ -211,10 +211,7 @@ if "last_audio_hash" not in st.session_state: st.session_state.last_audio_hash =
 # 4. DASHBOARD / LOGIN PAGE
 # =====================================
 if not st.session_state.logged_in:
-    st.markdown(
-        '<img src="https://unsplash.com" class="hero-banner">',
-        unsafe_allow_html=True
-    )
+    st.image("image_838d0f71.jpg", use_container_width=True)
     st.title("🎓 Karibu AI Brain School")
     st.subheader("The Ultimate School Operating System")    
     with st.form("login_form"):
