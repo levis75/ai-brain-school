@@ -314,9 +314,9 @@ with st.sidebar:
         st.rerun()
 # KADI 3 ZA TAKWIMU ZA HARAKA (QUICK STATUS BAR)
 col_a, col_b, col_c = st.columns(3)
-col_a.metric("📚 Ngazi (Level)", level.split("("))
-col_b.metric("🌍 Lugha", language.split("("))
-col_c.metric("🧠 Mtindo", teaching_style.split("("))
+col_a.metric("📚 Ngazi (Level)", level.split)
+col_b.metric("🌍 Lugha", language.split)
+col_c.metric("🧠 Mtindo", teaching_style.split)
 # =====================================
 # 6. GROQ AI CONFIGURATION & SCHOOL-WIDE INTELLIGENCE
 # =====================================
