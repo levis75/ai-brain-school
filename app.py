@@ -300,6 +300,15 @@ with st.sidebar:
         st.session_state.messages = [] 
         st.rerun()
     st.divider()
+    curriculum = st.selectbox("Mtaala / Curriculum:", [
+        "🇰🇪 Kenya (CBC / CBET / KNEC)",
+        "🌍 International (Cambridge IGCSE / IB)",
+        "🇹🇿 Tanzania (NECTA)",
+        "🇺🇬 Uganda (NCDC)",
+        "🇺🇸 US / Common Core Standard",
+        "🇬🇧 UK National Curriculum",
+        "🎓 Global University / General"
+    ])
     level = st.selectbox("Ngazi ya Elimu / Level:", [
         "Pre-Primary (PP1 - PP2)", "Lower Primary (Grade 1 - 3)", "Upper Primary (Grade 4 - 6)", 
         "Junior Secondary (Grade 7 - 9)", "Senior Secondary (Grade 10 - 12)", 
@@ -319,11 +328,12 @@ with st.sidebar:
     if st.button("🗑️ Clear Chat Screen", use_container_width=True):
         st.session_state.messages = []
         st.rerun()
-# KADI 3 ZA TAKWIMU ZA HARAKA (QUICK STATUS BAR)
-col_a, col_b, col_c = st.columns(3)
-col_a.metric("📚 Ngazi (Level)", level)
-col_b.metric("🌍 Lugha", language)
-col_c.metric("🧠 Mtindo", teaching_style)
+# KADI 4 ZA TAKWIMU ZA HARAKA
+col_a, col_b, col_c, col_d = st.columns(4)
+col_a.metric("🌍 Mtaala", curriculum)
+col_b.metric("📚 Ngazi", level)
+col_c.metric("🗣️ Lugha", language)
+col_d.metric("🧠 Mtindo", teaching_style)
 # =====================================
 # 6. GROQ AI CONFIGURATION & SCHOOL-WIDE INTELLIGENCE
 # =====================================
