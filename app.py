@@ -15,34 +15,6 @@ import datetime
 # =====================================
 st.set_page_config(page_title="AI Brain School", page_icon="🎓", layout="wide")
 page_bg_img = '''
-/* WELCOME BANNER CARD */
-.welcome-card {
-    background: linear-gradient(90deg, rgba(37, 99, 235, 0.35) 0%, rgba(6, 182, 212, 0.25) 100%);
-    border: 1px solid rgba(56, 189, 248, 0.45);
-    border-radius: 18px;
-    padding: 18px 22px;
-    margin-bottom: 18px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-}
-/* CHAT INPUT BOX FIX */
-[data-testid="stChatInput"] {
-    background-color: rgba(15, 35, 70, 0.95) !important;
-    border: 2px solid #38BDF8 !important;
-    border-radius: 16px !important;
-}
-[data-testid="stChatInput"] textarea {
-    color: #0F172A !important;
-    background-color: #FFFFFF !important;
-}
-/* AUDIO INPUT BOX FIX */
-[data-testid="stAudioInput"] {
-    background-color: rgba(30, 58, 138, 0.5) !important;
-    border: 1px solid #38BDF8 !important;
-    border-radius: 14px !important;
-    padding: 8px !important;
-}
 <style>
 /* MAIN BACKGROUND - Rangi ya Bluu ya Kisasa yenye Mng'ao */
 [data-testid="stAppViewContainer"] {
@@ -93,18 +65,23 @@ input, textarea, div[data-baseweb="select"] > div {
     border: 2px solid #38BDF8 !important;
     font-weight: 500 !important;
 }
-/* FILE UPLOADER FIX (Ili maandishi yasipotee) */
+/* FILE UPLOADER FIX */
 [data-testid="stFileUploader"] section {
     background-color: rgba(255, 255, 255, 0.95) !important;
     border-radius: 12px !important;
     border: 2px dashed #38BDF8 !important;
 }
 [data-testid="stFileUploader"] section span, 
-[data-testid="stFileUploader"] section small,
-[data-testid="stFileUploader"] section button {
+[data-testid="stFileUploader"] section small {
     color: #0F172A !important;
 }
-/* ALL BUTTONS (Pamoja na Form Submit Button!) */
+[data-testid="stFileUploader"] section button {
+    background-color: #2563EB !important;
+    color: #FFFFFF !important;
+    border: none !important;
+    font-weight: bold !important;
+}
+/* ALL BUTTONS */
 .stButton > button, [data-testid="stFormSubmitButton"] > button {
     background: linear-gradient(90deg, #2563EB 0%, #06B6D4 100%) !important;
     color: #FFFFFF !important;
@@ -121,7 +98,7 @@ input, textarea, div[data-baseweb="select"] > div {
     transform: translateY(-2px) !important;
     box-shadow: 0 6px 20px rgba(6, 182, 212, 0.6) !important;
 }
-/* ALERTS / INFO BOXES (Ili ujumbe wa "Karibu tena" usomeke vizuri) */
+/* ALERTS / INFO BOXES */
 [data-testid="stAlert"] {
     background-color: rgba(14, 165, 233, 0.22) !important;
     border: 1px solid #38BDF8 !important;
@@ -148,15 +125,33 @@ button[data-baseweb="tab"][aria-selected="true"] {
     color: #38BDF8 !important;
     border-bottom-color: #38BDF8 !important;
 }
-/* HERO IMAGE STYLING */
-.hero-banner {
-    width: 100%;
-    height: 180px;
-    object-fit: cover;
-    border-radius: 16px;
-    margin-bottom: 15px;
-    border: 2px solid rgba(56, 189, 248, 0.5);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+/* WELCOME BANNER CARD */
+.welcome-card {
+    background: linear-gradient(90deg, rgba(37, 99, 235, 0.35) 0%, rgba(6, 182, 212, 0.25) 100%);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    border-radius: 18px;
+    padding: 18px 22px;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+/* CHAT INPUT BOX FIX */
+[data-testid="stChatInput"] {
+    background-color: rgba(15, 35, 70, 0.95) !important;
+    border: 2px solid #38BDF8 !important;
+    border-radius: 16px !important;
+}
+[data-testid="stChatInput"] textarea {
+    color: #0F172A !important;
+    background-color: #FFFFFF !important;
+}
+/* AUDIO INPUT BOX FIX */
+[data-testid="stAudioInput"] {
+    background-color: rgba(30, 58, 138, 0.5) !important;
+    border: 1px solid #38BDF8 !important;
+    border-radius: 14px !important;
+    padding: 8px !important;
 }
 /* MOBILE FRIENDLY */
 @media (max-width: 768px) {
@@ -166,9 +161,6 @@ button[data-baseweb="tab"][aria-selected="true"] {
     }
     h1 {
         font-size: 1.75rem !important;
-    }
-    .hero-banner {
-        height: 140px;
     }
 }
 </style>
