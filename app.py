@@ -302,18 +302,49 @@ with st.sidebar:
     st.divider()
     curriculum = st.selectbox("Mtaala / Curriculum:", [
         "🇰🇪 Kenya (CBC / CBET / KNEC)",
-        "🌍 International (Cambridge IGCSE / IB)",
-        "🇹🇿 Tanzania (NECTA)",
         "🇺🇬 Uganda (NCDC)",
-        "🇺🇸 US / Common Core Standard",
+        "🇹🇿 Tanzania (NECTA)",
         "🇬🇧 UK National Curriculum",
+        "🇺🇸 US / Common Core Standard",
+        "🌍 International (Cambridge IGCSE / IB)",
         "🎓 Global University / General"
     ])
-    level = st.selectbox("Ngazi ya Elimu / Level:", [
-        "Pre-Primary (PP1 - PP2)", "Lower Primary (Grade 1 - 3)", "Upper Primary (Grade 4 - 6)", 
-        "Junior Secondary (Grade 7 - 9)", "Senior Secondary (Grade 10 - 12)", 
-        "TVET / Vocational", "College / University"
-    ])
+    levels_by_curriculum = {
+        "🇰🇪 Kenya (CBC / CBET / KNEC)": [
+            "Pre-Primary (PP1 - PP2)", "Lower Primary (Grade 1 - 3)", "Upper Primary (Grade 4 - 6)", 
+            "Junior Secondary (Grade 7 - 9)", "Senior Secondary (Grade 10 - 12)", 
+            "TVET / CDACC", "College / University"
+        ],
+        "🇺🇬 Uganda (NCDC)": [
+            "Nursery / Pre-Primary", "Lower Primary (P1 - P3)", "Upper Primary (P4 - P7)", 
+            "O-Level Secondary (S1 - S4)", "A-Level Secondary (S5 - S6)", 
+            "BTVET / Technical Institute", "University / Tertiary"
+        ],
+        "🇹🇿 Tanzania (NECTA)": [
+            "Chekechea (Pre-Primary)", "Shule ya Msingi (Darasa la 1 - 7)", 
+            "Sekondari O-Level (Form 1 - 4)", "Sekondari A-Level (Form 5 - 6)", 
+            "VETA / Vyuo vya Kati", "Chuo Kikuu (University)"
+        ],
+        "🇬🇧 UK National Curriculum": [
+            "Early Years (EYFS)", "Key Stage 1 (Year 1 - 2)", "Key Stage 2 (Year 3 - 6)", 
+            "Key Stage 3 (Year 7 - 9)", "Key Stage 4 / GCSE (Year 10 - 11)", 
+            "Key Stage 5 / A-Levels (Year 12 - 13)", "UK FE College / University"
+        ],
+        "🇺🇸 US / Common Core Standard": [
+            "Kindergarten (K)", "Elementary School (Grades 1 - 5)", "Middle School (Grades 6 - 8)", 
+            "High School (Grades 9 - 12)", "Community College / Vocational", "University / Undergraduate"
+        ],
+        "🌍 International (Cambridge IGCSE / IB)": [
+            "Cambridge Primary / PYP", "Cambridge Lower Secondary / MYP", 
+            "Cambridge IGCSE (Years 10 - 11)", "Cambridge AS & A-Level / IB Diploma", 
+            "International University"
+        ],
+        "🎓 Global University / General": [
+            "Certificate / Diploma", "Undergraduate (Bachelor's)", 
+            "Postgraduate (Master's / PhD)", "Professional / Vocational Training"
+        ]
+    }
+    level = st.selectbox("Ngazi ya Elimu / Class Level:", levels_by_curriculum[curriculum])
     language = st.selectbox("Lugha / Language:", [
         "English", "Kiswahili", "French (Français)", "Chinese (中文)", 
         "Spanish (Español)", "Arabic (العربية)", "German (Deutsch)", 
