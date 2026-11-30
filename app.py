@@ -435,7 +435,7 @@ with tab1:
                 save_message(st.session_state.user_name, "assistant", full_response, None)
                 st.session_state.messages.append({"role": "assistant", "content": full_response, "image_url": None})
             except Exception as e:
-                st.error(f"Groq API Error: 
+                st.error(f"Groq API Error:{e}")
     # -------------------------------------
 # TAB 2: AI AUTOMATION (KENYA & GLOBAL)
 # -------------------------------------
@@ -489,8 +489,7 @@ with tab3:
     st.header("🧠 Shule Solution Hub (Mshauri wa AI)")
     st.caption(f"Mshauri wako binafsi kama: **{st.session_state.user_role}** • Mtaala: **{curriculum}**")
     
-    challenge = st.text_area("Eleza Changamoto Yako Hapa:", placeholder="Andika changamoto ya masomo, uongozi, nidhamu, au usimamizi wa shule...", height=120)
-    
+    challenge = st.text_area("Eleza Changamoto Yako Hapa:", placeholder="Andika changamoto ya masomo, uongozi, nidhamu, au usimamizi wa shule...", height=120) 
     if st.button("🔍 Chambua na Nipe Suluhisho", use_container_width=True):
         if challenge.strip() == "":
             st.warning("⚠️ Tafadhali andika changamoto yako kwanza.")
