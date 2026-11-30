@@ -240,7 +240,7 @@ if "last_audio_hash" not in st.session_state: st.session_state.last_audio_hash =
 if not st.session_state.logged_in:
     st.image("image_838d0f71.jpg", use_container_width=True)
     st.title("🎓 Karibu AI Brain School")
-    st.subheader("The Ultimate School Operating System")    
+    st.subheader("🌍 The Global & Kenyan School Operating System")
     with st.form("login_form"):
         input_name = st.text_input("Jina lako kamili / Your Full Name:", placeholder="Mfano: Levis Wafula")
         input_role = st.selectbox("Wewe ni nani? / Who are you?", 
