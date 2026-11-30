@@ -288,21 +288,26 @@ st.markdown(f"""
 </div>
 """, unsafe_allow_html=True)
 with st.sidebar:
+    # 1. Picha ya Profile
     if st.session_state.user_pic and os.path.exists(st.session_state.user_pic):
         st.image(st.session_state.user_pic, width=120, caption="Profile Yako")
     else:
         st.info("👤 Hakuna picha ya profile.")
-        st.write(f"👤 **{st.session_state.user_name}**")
-        st.write(f"🏷️ *{st.session_state.user_role}*")
-try:
-    groq_api_key = st.secrets["GROQ_API_KEY"]
-except Exception:
-    st.error("⚠️ API Key haijapatikana. Tafadhali wasiliana na msanidi programu.")
-    st.stop()
-if st.button("🚪 Toka (Logout)", use_container_width=True):
-    st.session_state.logged_in = False
-    st.session_state.messages = [] 
-    st.rerun()
+    # 2. Jina na Cheo (Ziko nje ya if/else ili zionekane kila wakati)
+    st.write(f"👤 **{st.session_state.user_name}**")
+    st.write(f"🏷️ *{st.session_state.user_role}*")
+
+    # 3. API Key
+    try:
+        groq_api_key = st.secrets["GROQ_API_KEY"]
+    except Exception:
+        st.error("⚠️ API Key haijapatikana. Tafadhali wasiliana na msanidi programu.")
+        st.stop()
+    # 4. Kitufe cha Kutoka
+    if st.button("🚪 Toka (Logout)", use_container_width=True):
+        st.session_state.logged_in = False
+        st.session_state.messages = [] 
+        st.rerun()
     st.divider()
     curriculum = st.selectbox("Mtaala / Curriculum:", [
         "🇰🇪 Kenya (CBC / CBET / KNEC)",
