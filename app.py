@@ -211,47 +211,45 @@ if "last_audio_hash" not in st.session_state: st.session_state.last_audio_hash =
 # 4. DASHBOARD / LOGIN PAGE
 # =====================================
 if not st.session_state.logged_in:
-    col1, col2, col3 = st.columns([1, 2, 1])
-    with col2:
-        # Picha nzuri ya kuvutia juu ya fomu (AI & Education)
-        st.markdown(
-            '<img src="https://unsplash.com" class="hero-banner">',
-            unsafe_allow_html=True
-        )
-        st.title("🎓 Karibu AI Brain School")
-        st.subheader("The Ultimate School Operating System")      
-        with st.form("login_form"):
-            input_name = st.text_input("Jina lako kamili / Your Full Name:", placeholder="Mfano: Levis Wafula")
-            input_role = st.selectbox("Wewe ni nani? / Who are you?", 
-                ["Mwanafunzi (Student)", "Mwalimu (Teacher)", "Mkuu wa Shule (Principal)", "Mzazi (Parent)", "Mfanyakazi (Staff)"])
-            input_photo = st.file_uploader("Weka Picha yako (Hiari) / Upload Photo (Optional)", type=["jpg", "jpeg", "png"])            
-            submit_button = st.form_submit_button("🚀 Ingia Sasa / Login Now", use_container_width=True)            
-            if submit_button:
-                if input_name.strip() == "":
-                    st.error("Tafadhali weka jina lako kwanza!")
+    st.markdown(
+        '<img src="https://unsplash.com" class="hero-banner">',
+        unsafe_allow_html=True
+    )
+    st.title("🎓 Karibu AI Brain School")
+    st.subheader("The Ultimate School Operating System")    
+    with st.form("login_form"):
+        input_name = st.text_input("Jina lako kamili / Your Full Name:", placeholder="Mfano: Levis Wafula")
+        input_role = st.selectbox("Wewe ni nani? / Who are you?", 
+            ["Mwanafunzi (Student)", "Mwalimu (Teacher)", "Mkuu wa Shule (Principal)", "Mzazi (Parent)", "Mfanyakazi (Staff)"])
+        input_photo = st.file_uploader("Weka Picha yako (Hiari) / Upload Photo (Optional)", type=["jpg", "jpeg", "png"])        
+        submit_button = st.form_submit_button("🚀 Ingia Sasa / Login Now", use_container_width=True)
+        if submit_button:
+            if input_name.strip() == "":
+                st.error("Tafadhali weka jina lako kwanza!")
+            else:
+                existing_user = get_user(input_name)
+                if existing_user:
+                    saved_role, saved_pic = existing_user
+                    st.session_state.user_role = saved_role
+                    st.session_state.user_pic = saved_pic
+                    st.success(f"Karibu tena {input_name}! Umeingia kama {saved_role}.")
                 else:
-                    existing_user = get_user(input_name)
-                    if existing_user:
-                        st.session_state.user_role = existing_user[0] 
-                        st.session_state.user_pic = existing_user[1]
-                        st.success(f"Karibu tena {input_name}! Umeingia kama {existing_user[0]}.")
+                    st.session_state.user_role = input_role
+                    pic_path = None
+                    if input_photo:
+                        os.makedirs("profile_pics", exist_ok=True)
+                        pic_path = f"profile_pics/{input_name.replace(' ', '_')}.png"
+                        with open(pic_path, "wb") as f:
+                            f.write(input_photo.getbuffer())
+                        st.session_state.user_pic = pic_path
                     else:
-                        st.session_state.user_role = input_role
-                        pic_path = None
-                        if input_photo:
-                            os.makedirs("profile_pics", exist_ok=True)
-                            pic_path = f"profile_pics/{input_name.replace(' ', '_')}.png"
-                            with open(pic_path, "wb") as f:
-                                f.write(input_photo.getbuffer())
-                            st.session_state.user_pic = pic_path
-                        else:
-                            st.session_state.user_pic = None
-                        save_user(input_name, input_role, pic_path)
-                    st.session_state.logged_in = True
-                    st.session_state.user_name = input_name
-                    st.session_state.messages = load_history(input_name)
-                    st.rerun()
-    st.stop()   
+                        st.session_state.user_pic = None
+                    save_user(input_name, input_role, pic_path)
+                st.session_state.logged_in = True
+                st.session_state.user_name = input_name
+                st.session_state.messages = load_history(input_name)
+                st.rerun()
+    st.stop()
 # =====================================
 # 5. MAIN APP (BAADA YA KUINGIA)
 # =====================================
