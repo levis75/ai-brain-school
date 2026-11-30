@@ -11,102 +11,136 @@ import hashlib
 import sqlite3
 import datetime
 # =====================================
-# 1. PAGE CONFIGURATION & BACKGROUND
+# 1. PAGE CONFIGURATION & BACKGROUND (MPYA & YA KISASA)
 # =====================================
-st.set_page_config(page_title="AI Brain School", page_icon="🏫", layout="wide")
+st.set_page_config(page_title="AI Brain School", page_icon="🎓", layout="wide")
 page_bg_img = '''
 <style>
-/* MAIN BACKGROUND */
+/* MAIN BACKGROUND - Rangi ya Bluu ya Kisasa yenye Mng'ao */
 [data-testid="stAppViewContainer"] {
-    background: linear-gradient(
-        135deg,
-        #07152E,
-        #102D52,
-        #164E80
-    );
+    background: linear-gradient(135deg, #09152B 0%, #122B54 50%, #1B4985 100%);
+    font-family: 'Segoe UI', sans-serif;
 }
 /* HEADER */
 [data-testid="stHeader"] {
-    background: rgba(7, 21, 46, 0.9);
+    background: rgba(9, 21, 43, 0.85);
+    backdrop-filter: blur(10px);
 }
-/* MAIN CONTENT */
+/* MAIN CONTENT CARD - Kioo cha Kisasa (Glassmorphism) */
 [data-testid="stMainBlockContainer"] {
-    background: rgba(11, 31, 58, 0.88);
-    border: 1px solid rgba(56, 189, 248, 0.25);
-    border-radius: 20px;
+    background: rgba(15, 35, 70, 0.85);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(96, 165, 250, 0.35);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.45);
+    border-radius: 22px;
     padding: 2rem;
     margin-top: 1rem;
-    color: white;
+    color: #F8FAFC;
 }
 /* SIDEBAR */
 [data-testid="stSidebar"] {
-    background: #0B1F3A;
+    background: #081224;
+    border-right: 1px solid rgba(96, 165, 250, 0.2);
 }
 /* HEADINGS */
-h1, h2, h3 {
-    color: #7DD3FC !important;
-    font-weight: 800 !important;
+h1 {
+    background: linear-gradient(90deg, #60A5FA, #34D399);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 900 !important;
+}
+h2, h3 {
+    color: #93C5FD !important;
+    font-weight: 700 !important;
 }
 /* NORMAL TEXT */
 p, label, .stMarkdown {
+    color: #F1F5F9 !important;
+}
+/* INPUT BOXES & SELECT BOXES */
+input, textarea, div[data-baseweb="select"] > div {
+    background-color: #FFFFFF !important;
+    color: #0F172A !important;
+    border-radius: 12px !important;
+    border: 2px solid #38BDF8 !important;
+    font-weight: 500 !important;
+}
+/* FILE UPLOADER FIX (Ili maandishi yasipotee) */
+[data-testid="stFileUploader"] section {
+    background-color: rgba(255, 255, 255, 0.95) !important;
+    border-radius: 12px !important;
+    border: 2px dashed #38BDF8 !important;
+}
+[data-testid="stFileUploader"] section span, 
+[data-testid="stFileUploader"] section small,
+[data-testid="stFileUploader"] section button {
+    color: #0F172A !important;
+}
+/* ALL BUTTONS (Pamoja na Form Submit Button!) */
+.stButton > button, [data-testid="stFormSubmitButton"] > button {
+    background: linear-gradient(90deg, #2563EB 0%, #06B6D4 100%) !important;
     color: #FFFFFF !important;
+    border: none !important;
+    border-radius: 14px !important;
+    font-weight: 800 !important;
+    font-size: 1.05rem !important;
+    padding: 0.75rem 1.5rem !important;
+    box-shadow: 0 4px 15px rgba(6, 182, 212, 0.4) !important;
+    transition: all 0.3s ease !important;
 }
-/* INPUT BOXES */
-input, textarea {
-    background-color: #FFFFFF !important;
-    color: #102D52 !important;
-    border-radius: 10px !important;
+.stButton > button:hover, [data-testid="stFormSubmitButton"] > button:hover {
+    background: linear-gradient(90deg, #1D4ED8 0%, #0891B2 100%) !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 6px 20px rgba(6, 182, 212, 0.6) !important;
 }
-/* SELECT BOXES */
-div[data-baseweb="select"] > div {
-    background-color: #FFFFFF !important;
-    color: #102D52 !important;
-    border-radius: 10px !important;
+/* ALERTS / INFO BOXES (Ili ujumbe wa "Karibu tena" usomeke vizuri) */
+[data-testid="stAlert"] {
+    background-color: rgba(14, 165, 233, 0.22) !important;
+    border: 1px solid #38BDF8 !important;
+    border-radius: 14px !important;
 }
-/* BUTTONS */
-.stButton > button {
-    background: linear-gradient(
-        90deg,
-        #1565C0,
-        #38BDF8
-    );
-    color: white !important;
-    border: none;
-    border-radius: 12px;
-    font-weight: bold;
-    padding: 0.6rem 1.2rem;
-    transition: 0.3s;
+[data-testid="stAlert"] p {
+    color: #FFFFFF !important;
+    font-weight: 600 !important;
 }
-/* BUTTON HOVER */
-.stButton > button:hover {
-    background: #0284C7;
-    border: 1px solid white;
-    transform: translateY(-2px);
-}
-/* CARDS */
-[data-testid="stMetric"] {
-    background: rgba(21, 101, 192, 0.18);
-    border: 1px solid rgba(125, 211, 252, 0.3);
-    padding: 18px;
-    border-radius: 15px;
+/* CHAT MESSAGES */
+[data-testid="stChatMessage"] {
+    background: rgba(30, 58, 138, 0.45) !important;
+    border: 1px solid rgba(147, 197, 253, 0.25) !important;
+    border-radius: 16px !important;
+    padding: 12px !important;
+    margin-bottom: 10px !important;
 }
 /* TABS */
 button[data-baseweb="tab"] {
-    color: #FFFFFF !important;
-    font-weight: bold;
+    color: #CBD5E1 !important;
+    font-weight: 700 !important;
 }
-/* DIVIDERS */
-hr {
-    border-color: rgba(125, 211, 252, 0.4);
+button[data-baseweb="tab"][aria-selected="true"] {
+    color: #38BDF8 !important;
+    border-bottom-color: #38BDF8 !important;
+}
+/* HERO IMAGE STYLING */
+.hero-banner {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 16px;
+    margin-bottom: 15px;
+    border: 2px solid rgba(56, 189, 248, 0.5);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
 }
 /* MOBILE FRIENDLY */
 @media (max-width: 768px) {
     [data-testid="stMainBlockContainer"] {
         padding: 1rem;
-        border-radius: 12px;
+        border-radius: 14px;
     }
     h1 {
-        font-size: 1.8rem !important;
+        font-size: 1.75rem !important;
+    }
+    .hero-banner {
+        height: 140px;
     }
 }
 </style>
