@@ -436,6 +436,79 @@ with tab1:
                 st.session_state.messages.append({"role": "assistant", "content": full_response, "image_url": None})
             except Exception as e:
                 st.error(f"Groq API Error: 
+    # -------------------------------------
+# TAB 2: AI AUTOMATION (KENYA & GLOBAL)
+# -------------------------------------
+with tab2:
+    st.header("⚡ AI Automation Center (All Levels & Curricula)")
+    st.caption(f"Mtaala: **{curriculum}** • Ngazi: **{level}** • Cheo: **{st.session_state.user_role}**")
+    task = st.selectbox("Chagua Zana / Select Tool:", [
+        "📋 Lesson Plan / Session Plan (Mpangilio wa Somo)",
+        "📅 Schemes of Work / Course Outline (Mpangilio wa Muhula)",
+        "📊 Assessment Rubric / Marking Scheme",
+        "📚 Tengeneza Lesson / Lecture Notes", 
+        "📝 Tengeneza Mtihani / Quiz & Exams", 
+        "🎓 Research / Project Proposal Guide (TVET & University)",
+        "✉️ Andaa Barua / Official School Letter", 
+        "🕒 Tengeneza Ratiba / Timetable", 
+        "🎤 Andaa Hotuba / Speech Writing"
+    ])
+    topic = st.text_input(
+        "Weka Somo, Unit, Strand, au Maelezo:", 
+        placeholder="Mfano: Grade 7 Integrated Science, IGCSE Biology, au BSc Computer Science..."
+    )
+    if st.button("🚀 Tengeneza Sasa / Generate Now", use_container_width=True):
+        if topic.strip():
+            with st.spinner("AI inatengeneza kazi yako kulingana na mtaala uliouchagua..."):
+                try:
+                    auto_prompt = (
+                        f"Act as a senior international and Kenyan Curriculum Developer (KICD, TVET-CDACC, IGCSE, IB, and University Professor). "
+                        f"Generate a detailed, official '{task}' for '{topic}' strictly following the '{curriculum}' curriculum standards "
+                        f"for the '{level}' level. "
+                        f"If '{curriculum}' is Kenya CBC/CBET, include Strand, Sub-strand, Specific Learning Outcomes, Key Inquiry Questions, Core Competencies, and Values. "
+                        f"If '{curriculum}' is International (IGCSE/IB), US, UK, NECTA, or NCDC, follow that exact curriculum's official structure. "
+                        f"Reply strictly in {language}."
+                    )
+                    response = groq_client.chat.completions.create(model=MODEL_NAME, messages=[{"role": "user", "content": auto_prompt}])
+                    output_text = response.choices[0].message.content
+                    st.success("✅ Kazi Imekamilika!")
+                    st.markdown(f"""
+                    <div style="background: rgba(30, 58, 138, 0.45); border: 1px solid #38BDF8; border-radius: 16px; padding: 18px; margin: 12px 0;">
+                    {output_text}
+                    </div>
+                    """, unsafe_allow_html=True)
+                    st.download_button("📥 Pakua Faili (.txt)", data=output_text, file_name="AI_Brain_Document.txt", mime="text/plain", use_container_width=True)
+                except Exception as e:
+                    st.error(f"Hitilafu: {e}")
+        else:
+            st.warning("⚠️ Tafadhali weka Somo, Unit, au maelezo kwanza.")
+# -------------------------------------
+# TAB 3: SHULE SOLUTION HUB
+# -------------------------------------
+with tab3:
+    st.header("🧠 Shule Solution Hub (Mshauri wa AI)")
+    st.caption(f"Mshauri wako binafsi kama: **{st.session_state.user_role}** • Mtaala: **{curriculum}**")
+    
+    challenge = st.text_area("Eleza Changamoto Yako Hapa:", placeholder="Andika changamoto ya masomo, uongozi, nidhamu, au usimamizi wa shule...", height=120)
+    
+    if st.button("🔍 Chambua na Nipe Suluhisho", use_container_width=True):
+        if challenge.strip() == "":
+            st.warning("⚠️ Tafadhali andika changamoto yako kwanza.")
+        else:
+            with st.spinner("AI inachambua changamoto yako..."):
+                solution_prompt = f"Wewe ni mshauri mkuu wa elimu. Mtumiaji ni {st.session_state.user_role}. Mtaala: {curriculum}. Changamoto: '{challenge}'. Ngazi: {level}. Toa uchambuzi wa chanzo, hatua 3-5 za vitendo, na ushauri. Jibu kwa {language}."
+                try:
+                    response = groq_client.chat.completions.create(model=MODEL_NAME, messages=[{"role": "user", "content": solution_prompt}])
+                    result = response.choices[0].message.content
+                    st.success("✅ Suluhisho Limeandaliwa!")
+                    st.markdown(f"""
+                    <div style="background: rgba(30, 58, 138, 0.45); border: 1px solid #38BDF8; border-radius: 16px; padding: 18px; margin: 12px 0;">
+                    {result}
+                    </div>
+                    """, unsafe_allow_html=True)
+                    st.download_button("📥 Pakua Mpango (.txt)", data=result, file_name="Suluhisho_la_Changamoto.txt", mime="text/plain", use_container_width=True)
+                except Exception as e:
+                    st.error(f"Hitilafu: {e}")
 # -------------------------------------
 # TAB 4: PARENT & CAREER HUB
 # -------------------------------------
