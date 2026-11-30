@@ -26,6 +26,13 @@ page_bg_img = '''
     background: rgba(9, 21, 43, 0.85);
     backdrop-filter: blur(10px);
 }
+/* SIDEBAR BUTTON (Kishale cha >> juu kushoto king'ae) */
+[data-testid="collapsedControl"] {
+    color: #FFFFFF !important;
+    background-color: #2563EB !important;
+    border-radius: 10px !important;
+    border: 1px solid #38BDF8 !important;
+}
 /* MAIN CONTENT CARD - Kioo cha Kisasa (Glassmorphism) */
 [data-testid="stMainBlockContainer"] {
     background: rgba(15, 35, 70, 0.85);
@@ -98,15 +105,16 @@ input, textarea, div[data-baseweb="select"] > div {
     transform: translateY(-2px) !important;
     box-shadow: 0 6px 20px rgba(6, 182, 212, 0.6) !important;
 }
-/* ALERTS / INFO BOXES */
+
+/* ALERTS / INFO BOXES (Maandishi ya "Karibu tena" yasomeke wazi) */
 [data-testid="stAlert"] {
-    background-color: rgba(14, 165, 233, 0.22) !important;
-    border: 1px solid #38BDF8 !important;
+    background-color: #E0F2FE !important;
+    border: 2px solid #38BDF8 !important;
     border-radius: 14px !important;
 }
 [data-testid="stAlert"] p {
-    color: #FFFFFF !important;
-    font-weight: 600 !important;
+    color: #0F172A !important;
+    font-weight: 700 !important;
 }
 /* CHAT MESSAGES */
 [data-testid="stChatMessage"] {
@@ -116,6 +124,7 @@ input, textarea, div[data-baseweb="select"] > div {
     padding: 12px !important;
     margin-bottom: 10px !important;
 }
+
 /* TABS */
 button[data-baseweb="tab"] {
     color: #CBD5E1 !important;
