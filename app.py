@@ -677,7 +677,6 @@ def tengeneza_pdf_rasmi(shule, exam_title, mtu_jina, mtu_cheo, curr_text, lvl_te
         pdf.set_font("Helvetica", "B", 10)
         pdf.set_text_color(15, 23, 42)
         pdf.cell(0, 7, "Marks / Score: ________ / ________      Teacher's Signature: ________________", ln=True)
-
     pdf.ln(2)
     pdf.set_draw_color(37, 99, 235)
     pdf.line(10, pdf.get_y(), 200, pdf.get_y())
@@ -689,6 +688,7 @@ def tengeneza_pdf_rasmi(shule, exam_title, mtu_jina, mtu_cheo, curr_text, lvl_te
     clean_body = clean_body.encode("latin-1", "ignore").decode("latin-1")
     pdf.multi_cell(0, 6.5, clean_body)
     return bytes(pdf.output())
+
 with tab2:
     st.header("⚡ AI Automation, Practicals & All Subjects Lab")
     st.caption(f"Shule: **{school_name}** • Mtaala: **{curriculum}** • Ngazi: **{level}**")
@@ -707,7 +707,7 @@ with tab2:
     topic = st.text_input(
         "Weka Somo, Practical, Unit, au Mada:", 
         placeholder="Mfano: Biology Food Tests Practical, Osmosis in Potatoes, Chemistry Titration, au ICT Networking..."
-    )
+    )  
     if st.button("🚀 Tengeneza Sasa / Generate Now", use_container_width=True):
         if topic.strip():
             with st.spinner("AI inaandaa somo, hatua za vitendo, na video za mafunzo..."):
@@ -718,7 +718,6 @@ with tab2:
                             " ALSO include clear Kenyan/American Sign Language (KSL/ASL) visual handshape, location, and movement guides "
                             "for key scientific/subject terms so Deaf and hard-of-hearing learners understand completely."
                         )
-
                     if "Practical" in task:
                         auto_prompt = (
                             f"Act as a senior Science, ICT, and TVET Laboratory Instructor for '{curriculum}' at '{level}' level. "
@@ -743,7 +742,6 @@ with tab2:
                             f"If '{curriculum}' is International (IGCSE/IB), US, UK, NECTA, or NCDC, follow that exact curriculum's official structure. "
                             f"Reply strictly in {language}.{sign_addon}"
                         )
-
                     response = groq_client.chat.completions.create(model=MODEL_NAME, messages=[{"role": "user", "content": auto_prompt}])
                     output_text = response.choices[0].message.content
                     st.session_state.last_auto_doc = {
@@ -754,16 +752,18 @@ with tab2:
                 except Exception as e:
                     st.error(f"Hitilafu: {e}")
         else:
-            st.warning("⚠️ Tafadhali weka Somo, Practical, au maelezo kwanza.")
+            st.warning("⚠️ Tafadhali weka Somo, Practical, au maelezo kwanza.")           
     if "last_auto_doc" in st.session_state and st.session_state.last_auto_doc:
         doc = st.session_state.last_auto_doc
         st.success("✅ Kazi Imekamilika!")
+        # TUNAONDOA TAGS ZA HTML ILI ZISIHARIBU MUONEKANO
+        clean_text = doc["text"].replace("</div>", "").replace("<div>", "").replace("<table>", "").replace("</table>", "").replace("<tr>", "").replace("</tr>", "").replace("<td>", "").replace("</td>", "").replace("<th>", "").replace("</th>", "").replace("<tbody>", "").replace("</tbody>", "")
+        
         st.markdown(f"""
         <div style="background: rgba(30, 58, 138, 0.45); border: 1px solid #38BDF8; border-radius: 16px; padding: 18px; margin: 12px 0;">
-        {doc["text"]}
+        {clean_text}
         </div>
         """, unsafe_allow_html=True)
-
         # 🎥 VIDEO ZA PRACTICALS NA MASOMO (STEP-BY-STEP)
         if "Practical" in doc["task"] or "Somo Kamili" in doc["task"]:
             st.subheader("🎥 Video za Mafunzo ya Vitendo (Watch Step-by-Step)")
@@ -790,23 +790,24 @@ with tab2:
         custom_doc_title = st.text_input("✏️ Hariri Kichwa cha Mtihani / Practical / Hati (Kwa ajili ya PDF):", value=doc["topic"])
         dl1, dl2 = st.columns(2)
         with dl1:
-                pdf_bytes = tengeneza_pdf_rasmi(
-                    school_name, 
-                    custom_doc_title, 
-                    st.session_state.user_name, 
-                    st.session_state.user_role, 
-                    curriculum, 
-                    level, 
-                    doc["text"],
-                    logo_file=school_logo
-                )
-                st.download_button(
-                    "📄 Pakua PDF Rasmi (Printable PDF)",
-                    data=pdf_bytes,
-                    file_name=f"{school_name.replace(' ', '_')}_{custom_doc_title.replace(' ', '_')[:25]}.pdf",
-                    mime="application/pdf",
-                    use_container_width=True
-                )
+            # HAPA TUNAMTAKA ATENGENEZE PDF AKITUMIA CLEAN_TEXT BILA TAGS
+            pdf_bytes = tengeneza_pdf_rasmi(
+                school_name, 
+                custom_doc_title, 
+                st.session_state.user_name, 
+                st.session_state.user_role, 
+                curriculum, 
+                level, 
+                clean_text, 
+                logo_file=school_logo
+            )
+            st.download_button(
+                "📄 Pakua PDF Rasmi (Printable PDF)",
+                data=pdf_bytes,
+                file_name=f"{school_name.replace(' ', '_')}_{custom_doc_title.replace(' ', '_')[:25]}.pdf",
+                mime="application/pdf",
+                use_container_width=True
+            )
 # -------------------------------------
 # TAB 3: SHULE SOLUTION HUB
 # -------------------------------------
