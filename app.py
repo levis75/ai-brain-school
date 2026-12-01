@@ -11,7 +11,6 @@ import hashlib
 import sqlite3
 import datetime
 import base64
-import fpdf2
 # =====================================
 # 1. PAGE CONFIGURATION & BACKGROUND
 # =====================================
