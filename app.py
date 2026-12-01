@@ -11,7 +11,7 @@ import hashlib
 import sqlite3
 import datetime
 import base64
-import fphf2
+import fpdf2
 # =====================================
 # 1. PAGE CONFIGURATION & BACKGROUND
 # =====================================
@@ -304,13 +304,20 @@ with st.sidebar:
     # 2. Jina na Cheo
     st.write(f"👤 **{st.session_state.user_name}**")
     st.write(f"🏷️ *{st.session_state.user_role}*")
-    # 3. API Key (Salama kutoka Streamlit Secrets)
+    # 3. Jina la Shule & Logo ya Shule (Kwa ajili ya PDF Rasmi)
+    school_name = st.text_input("🏫 Jina la Shule / Chuo:", value="AI Brain School", placeholder="Mfano: St. James Model Academy")
+    school_logo = st.file_uploader("🛡️ Logo ya Shule (Si lazima):", type=["png", "jpg", "jpeg"], key="school_logo_up")
+    if school_logo is not None:
+        st.image(school_logo, width=80, caption="Logo ya Shule")
+
+    # 4. API Key (Salama kutoka Streamlit Secrets)
     try:
         groq_api_key = st.secrets["GROQ_API_KEY"]
     except Exception:
         st.error("⚠️ API Key haijapatikana. Tafadhali wasiliana na msanidi programu.")
         st.stop()
-    # 4. Kitufe cha Kutoka
+
+    # 5. Kitufe cha Kutoka
     if st.button("🚪 Toka (Logout)", use_container_width=True):
         st.session_state.logged_in = False
         st.session_state.messages = [] 
@@ -391,6 +398,7 @@ with st.sidebar:
         ]
     }
     level = st.selectbox("Ngazi ya Elimu / Class Level:", levels_by_curriculum[curriculum])
+
     language = st.selectbox("Lugha / Language:", [
         "English", "Kiswahili", "🤟 Sign Language (KSL / ASL)", 
         "Chinese (中文)", "French (Français)", "Spanish (Español)", 
