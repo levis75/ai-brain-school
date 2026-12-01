@@ -790,7 +790,6 @@ with tab2:
         custom_doc_title = st.text_input("✏️ Hariri Kichwa cha Mtihani / Practical / Hati (Kwa ajili ya PDF):", value=doc["topic"])
         dl1, dl2 = st.columns(2)
         with dl1:
-            try:
                 pdf_bytes = tengeneza_pdf_rasmi(
                     school_name, 
                     custom_doc_title, 
@@ -808,8 +807,6 @@ with tab2:
                     mime="application/pdf",
                     use_container_width=True
                 )
-                except Exception as e:
-                    st.error(f"Hitilafu kwenye kutengeneza PDF: {e}")
 # -------------------------------------
 # TAB 3: SHULE SOLUTION HUB
 # -------------------------------------
