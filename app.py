@@ -808,6 +808,8 @@ with tab2:
                     mime="application/pdf",
                     use_container_width=True
                 )
+                except Exception as e:
+                    st.error(f"Hitilafu kwenye kutengeneza PDF: {e}")
 # -------------------------------------
 # TAB 3: SHULE SOLUTION HUB
 # -------------------------------------
