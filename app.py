@@ -300,11 +300,11 @@ with st.sidebar:
         st.image(st.session_state.user_pic, width=120, caption="Profile Yako")
     else:
         st.info("👤 Hakuna picha ya profile.")
-    # 2. Jina na Cheo (Ziko nje ya if/else ili zionekane kila wakati)
+    # 2. Jina na Cheo
     st.write(f"👤 **{st.session_state.user_name}**")
     st.write(f"🏷️ *{st.session_state.user_role}*")
 
-    # 3. API Key
+    # 3. API Key (Salama kutoka Streamlit Secrets)
     try:
         groq_api_key = st.secrets["GROQ_API_KEY"]
     except Exception:
@@ -320,6 +320,11 @@ with st.sidebar:
         "🇰🇪 Kenya (CBC / CBET / KNEC)",
         "🇺🇬 Uganda (NCDC)",
         "🇹🇿 Tanzania (NECTA)",
+        "🇷🇼 Rwanda (REB / CBC)",
+        "🇳🇬 Nigeria (NERDC / WAEC)",
+        "🇿🇦 South Africa (CAPS / Matric)",
+        "🇨🇳 China (National Curriculum / Gaokao)",
+        "🇮🇳 India (CBSE / NCERT)",
         "🇬🇧 UK National Curriculum",
         "🇺🇸 US / Common Core Standard",
         "🌍 International (Cambridge IGCSE / IB)",
@@ -340,6 +345,31 @@ with st.sidebar:
             "Chekechea (Pre-Primary)", "Shule ya Msingi (Darasa la 1 - 7)", 
             "Sekondari O-Level (Form 1 - 4)", "Sekondari A-Level (Form 5 - 6)", 
             "VETA / Vyuo vya Kati", "Chuo Kikuu (University)"
+        ],
+        "🇷🇼 Rwanda (REB / CBC)": [
+            "Pre-Primary (Nursery)", "Primary School (P1 - P6)", 
+            "Ordinary Level (S1 - S3)", "Advanced Level (S4 - S6)", 
+            "TVET / Polytechnic", "University"
+        ],
+        "🇳🇬 Nigeria (NERDC / WAEC)": [
+            "Nursery / Kindergarten", "Primary School (Primary 1 - 6)", 
+            "Junior Secondary (JSS 1 - 3)", "Senior Secondary / WAEC (SS 1 - 3)", 
+            "Polytechnic / College of Education", "University"
+        ],
+        "🇿🇦 South Africa (CAPS / Matric)": [
+            "Foundation Phase (Grade R - 3)", "Intermediate Phase (Grade 4 - 6)", 
+            "Senior Phase (Grade 7 - 9)", "FET / Matric (Grade 10 - 12)", 
+            "TVET College", "University"
+        ],
+        "🇨🇳 China (National Curriculum / Gaokao)": [
+            "Kindergarten (You'eryuan)", "Primary School (Xiaoxue Grades 1 - 6)", 
+            "Junior Middle School (Chuzhong Grades 7 - 9)", "Senior High / Gaokao (Gaozhong Grades 10 - 12)", 
+            "Vocational College", "University (Daxue)"
+        ],
+        "🇮🇳 India (CBSE / NCERT)": [
+            "Foundational / Primary (Class 1 - 5)", "Middle Stage (Class 6 - 8)", 
+            "Secondary (Class 9 - 10)", "Senior Secondary (Class 11 - 12)", 
+            "Polytechnic / ITI", "University / College"
         ],
         "🇬🇧 UK National Curriculum": [
             "Early Years (EYFS)", "Key Stage 1 (Year 1 - 2)", "Key Stage 2 (Year 3 - 6)", 
@@ -362,9 +392,10 @@ with st.sidebar:
     }
     level = st.selectbox("Ngazi ya Elimu / Class Level:", levels_by_curriculum[curriculum])
     language = st.selectbox("Lugha / Language:", [
-        "English", "Kiswahili", "French (Français)", "Chinese (中文)", 
-        "Spanish (Español)", "Arabic (العربية)", "German (Deutsch)", 
-        "Japanese (日本語)", "Portuguese (Português)", "Hindi (हिन्दी)"
+        "English", "Kiswahili", "Chinese (中文)", "French (Français)", 
+        "Spanish (Español)", "Arabic (العربية)", "Hindi (हिन्दी)",
+        "Portuguese (Português)", "German (Deutsch)", "Japanese (日本語)",
+        "Kinyarwanda", "Zulu (isiZulu)", "Hausa", "Yoruba"
     ])
     teaching_style = st.selectbox("Mtindo wa Kufundisha / Teaching Style:", [
         "Kawaida (Normal Chat)",
