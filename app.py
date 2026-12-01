@@ -10,6 +10,7 @@ import tempfile
 import hashlib
 import sqlite3
 import datetime
+import base64
 # =====================================
 # 1. PAGE CONFIGURATION & BACKGROUND
 # =====================================
