@@ -474,58 +474,127 @@ tab1, tab2, tab3, tab4, tab5 = st.tabs([
     "👨‍👩‍👧 Parent & Career Hub", 
     "📊 Grading & Analysis"
 ])
-# -------------------------------------
-# TAB 1: CHAT & LEARN
-# -------------------------------------
 with tab1:
-    prompt = None
-    if len(st.session_state.messages) > 0:
-        st.info("👋 Karibu tena! Nimekumbuka mazungumzo yetu ya nyuma.")
-    else:
+# =====================================
+# 📸 SAHIHISHA HOMEWORK / REVISION KWA PICHA
+# =====================================
+    with st.expander("📸 Piga Picha au Pakia Kazi (Homework / Revision) Ili Isahihishwe", expanded=False):
+        st.caption("Piga picha daftari lako au karatasi ya maswali—AI itakagua majibu yako, itakurekebisha ulipokosea, na kukupa maelezo hatua kwa hatua.")
+        njia_picha = st.radio("Chagua njia ya kuweka picha:", ["📁 Chagua Picha (Gallery)", "📷 Piga Picha Sasa (Camera)"], horizontal=True)
+        hw_image = None
+        if njia_picha == "📁 Chagua Picha (Gallery)":
+            hw_image = st.file_uploader("Pakia picha ya homework au revision:", type=["jpg", "jpeg", "png"], key="hw_upload")
+        else:
+            hw_image = st.camera_input("Elekeza kamera kwenye kazi yako na upige picha:", key="hw_cam")
+        maelezo_ziada = st.text_input("Maelezo ya ziada (Si lazima — mfano: 'Kagua majibu yangu' au 'Nisaidie swali la 2'):", key="hw_note")
+        if hw_image is not None:
+            st.image(hw_image, caption="Picha ya Kazi Yako", width=280)
+            if st.button("🔍 Sahihisha & Nifundishe Kazi Hii", use_container_width=True, key="btn_grade_hw"):
+                with st.spinner("Mwalimu wa AI anakagua kazi yako kwa makini..."):
+                    try:
+                        import re
+                        img_bytes = hw_image.getvalue()
+                        img_b64 = base64.b64encode(img_bytes).decode("utf-8")
+                        mime_type = hw_image.type if hasattr(hw_image, "type") and hw_image.type else "image/jpeg"
+
+                        vision_prompt = f"""
+                        Wewe ni mwalimu mwenye huruma, subira, na ujuzi wa hali ya juu unayefundisha mtaala wa {curriculum} kwa ngazi ya {level}.
+                        Jibu lote kwa lugha ya {language} kwa kutumia maneno mepesi yanayolingana na umri na darasa la mwanafunzi huyu ({level}).
+
+                        Kagua picha hii ya kazi ya mwanafunzi (homework au revision) na ufuate hatua hizi:
+                        1. **Tambua Maswali na Majaribio ya Mwanafunzi:** Angalia kama mwanafunzi ameandika majibu au mahesabu yake kwenye karatasi.
+                        2. **Kama Amejaribu Kujibu:**
+                           - Kwa maswali aliyopatia: Mpe pongezi (✅) na uthibitishe kwa ufupi kwa nini yuko sahihi.
+                           - Kwa maswali aliyokosea: Usimkatishe tamaa (❌). Mwambie kwa upole: *"Hili swali haujalipatia vizuri kwa sababu..."* na umwonyeshe mahali alipokosea. Kisha mpe **Jibu Sahihi** na umweleze hatua kwa hatua **kwa nini hilo ndilo jibu sahihi**.
+                        3. **Kama Hajajaribu (Maswali Matupu):** Mfundishe na umtatulie hatua kwa hatua kulingana na kiwango chake cha {level}, ukieleza sababu ya kila hatua.
+                        
+                        Maelezo ya ziada kutoka kwa mwanafunzi: {maelezo_ziada if maelezo_ziada else "Kagua kazi yote iliyoonekana kwenye picha."}
+                        """
+                        client = Groq(api_key=groq_api_key)
+                        vision_resp = client.chat.completions.create(
+                            model="qwen/qwen3.8-27b",
+                            messages=[
+                                {
+                                    "role": "user",
+                                    "content": [
+                                        {"type": "text", "text": vision_prompt},
+                                        {"type": "image_url", "image_url": {"url": f"data:{mime_type};base64,{img_b64}"}}
+                                    ]
+                                }
+                            ],
+                            temperature=0.4,
+                            max_tokens=2048
+                        )
+                        jibu_picha = vision_resp.choices[0].message.content
+                        jibu_picha = re.sub(r"<think>.*?</think>", "", jibu_picha, flags=re.DOTALL).strip()
+
+                        swali_text = f"📸 [Nimetuma picha ya Homework/Revision] {maelezo_ziada}"
+                        st.session_state.messages.append({"role": "user", "content": swali_text})
+                        st.session_state.messages.append({"role": "assistant", "content": jibu_picha})
+                        st.rerun()
+                    except Exception as e:
+                        st.error(f"Hitilafu imetokea wakati wa kusoma picha: {e}")
+    # =====================================
+    # 💬 VITUFE VYA HARAKA & MAZUNGUMZO YA CHAT
+    # =====================================
+    if len(st.session_state.messages) == 0:
         st.markdown("#### ✨ Anza kwa kubonyeza hapa au andika swali lako chini:")
         q1, q2, q3 = st.columns(3)
         if q1.button("📚 Nisaidie Homework", use_container_width=True):
-            prompt = "Nisaidie kufanya homework yangu hatua kwa hatua."
+            st.session_state.quick_prompt = "Nisaidie kufanya homework yangu hatua kwa hatua."
         if q2.button("📝 Maswali ya Mazoezi", use_container_width=True):
-            prompt = "Nitengenezee maswali 5 mafupi ya kujipima kulingana na ngazi yangu."
+            st.session_state.quick_prompt = f"Nipe maswali 5 ya mazoezi (Quiz) kulingana na mtaala wa {curriculum} ngazi ya {level}, kisha unipe majibu na maelezo."
         if q3.button("💡 Nifundishe Mada Mpya", use_container_width=True):
-            prompt = "Nipendekezee mada muhimu ya kujifunza leo na unifundishe kwa ufupi."
-    for message in st.session_state.messages:
-        with st.chat_message(message["role"]):
-            st.markdown(message["content"])
-            if message.get("image_url"):
-                st.image(message["image_url"], width=350)
-    text_input = st.chat_input("Andika swali lako au changamoto yako hapa...")
-    if text_input:
-        prompt = text_input
-    if prompt:
-        save_message(st.session_state.user_name, "user", prompt)
-        st.session_state.messages.append({"role": "user", "content": prompt})
+            st.session_state.quick_prompt = f"Nifundishe mada moja muhimu katika mtaala wa {curriculum} kwa ngazi ya {level} kwa lugha rahisi."
+    else:
+        st.info("👋 Karibu tena! Nimekumbuka mazungumzo yetu ya nyuma.")
+    # Onyesha historia ya mazungumzo
+    for idx, msg in enumerate(st.session_state.messages):
+        if isinstance(msg["content"], str):
+            with st.chat_message(msg["role"]):
+                st.markdown(msg["content"])
+                if msg["role"] == "assistant":
+                    if st.button("🔊 Sikiliza Jibu (Audio)", key=f"tts_{idx}"):
+                        try:
+                            lang_code = "sw" if "Kiswahili" in language else "en"
+                            clean_text = msg["content"].replace("*", "").replace("#", "")[:1500]
+                            tts = gTTS(text=clean_text, lang=lang_code)
+                            fp = io.BytesIO()
+                            tts.write_to_fp(fp)
+                            st.audio(fp.getvalue(), format="audio/mp3")
+                        except Exception:
+                            st.warning("Sauti haikupatikana kwa jibu hili.")
+    # Pokea swali kutoka kwa mtumiaji au kitufe cha haraka
+    user_input = st.chat_input("Andika swali lako au changamoto yako hapa...")
+    if "quick_prompt" in st.session_state and st.session_state.quick_prompt:
+        user_input = st.session_state.quick_prompt
+        st.session_state.quick_prompt = None
+    if user_input:
+        st.session_state.messages.append({"role": "user", "content": user_input})
         with st.chat_message("user"):
-            st.markdown(prompt)
+            st.markdown(user_input)
         with st.chat_message("assistant"):
-            system_prompt = pata_system_prompt(st.session_state.user_role, level, language, teaching_style)
-            try:
-                clean_history = [{"role": m["role"], "content": m["content"]} for m in st.session_state.messages[-6:]]
-                context_messages = [{"role": "system", "content": system_prompt}] + clean_history
-                stream = groq_client.chat.completions.create(model=MODEL_NAME, messages=context_messages, stream=True)
-                full_response = st.write_stream(chunk.choices[0].delta.content or "" for chunk in stream)
-                image_words = ["picture", "image", "diagram", "picha", "mchoro"]
-                if any(word in prompt.lower() for word in image_words):
-                    with st.spinner("Inatafuta picha..."):
-                        image_url = tafuta_picha(prompt)
-                        if image_url: st.image(image_url, caption=prompt, width=350)
-                tts_lang_code = get_tts_lang(language)
-                tts = gTTS(text=full_response, lang=tts_lang_code)
-                audio_output = io.BytesIO()
-                tts.write_to_fp(audio_output)
-                audio_output.seek(0)
-                st.audio(audio_output, format="audio/mp3")
-                save_message(st.session_state.user_name, "assistant", full_response, None)
-                st.session_state.messages.append({"role": "assistant", "content": full_response, "image_url": None})
-            except Exception as e:
-                st.error(f"Groq API Error:{e}")
-    # -------------------------------------
+            with st.spinner("Inafikiria..."):
+                try:
+                    system_prompt = pata_system_prompt(curriculum, level, language, teaching_style, st.session_state.user_role)
+                    api_messages = [{"role": "system", "content": system_prompt}]
+                    for m in st.session_state.messages[-10:]:
+                        if isinstance(m["content"], str):
+                            api_messages.append({"role": m["role"], "content": m["content"]})
+                    client = Groq(api_key=groq_api_key)
+                    response = client.chat.completions.create(
+                        model="llama-3.3-70b-versatile",
+                        messages=api_messages,
+                        temperature=0.5,
+                        max_tokens=2048
+                    )
+                    reply = response.choices[0].message.content
+                    st.markdown(reply)
+                    st.session_state.messages.append({"role": "assistant", "content": reply})
+                    st.rerun()
+                except Exception as e:
+                    st.error(f"Groq API Error: {e}")
+# -------------------------------------
 # TAB 2: AI AUTOMATION (KENYA & GLOBAL)
 # -------------------------------------
 with tab2:
