@@ -677,6 +677,7 @@ def tengeneza_pdf_rasmi(shule, exam_title, mtu_jina, mtu_cheo, curr_text, lvl_te
         pdf.set_font("Helvetica", "B", 10)
         pdf.set_text_color(15, 23, 42)
         pdf.cell(0, 7, "Marks / Score: ________ / ________      Teacher's Signature: ________________", ln=True)
+
     pdf.ln(2)
     pdf.set_draw_color(37, 99, 235)
     pdf.line(10, pdf.get_y(), 200, pdf.get_y())
@@ -687,7 +688,6 @@ def tengeneza_pdf_rasmi(shule, exam_title, mtu_jina, mtu_cheo, curr_text, lvl_te
     clean_body = re.sub(r"[#*`]", "", body_text)
     clean_body = clean_body.encode("latin-1", "ignore").decode("latin-1")
     pdf.multi_cell(0, 6.5, clean_body)
-
     return bytes(pdf.output())
 with tab2:
     st.header("⚡ AI Automation, Practicals & All Subjects Lab")
@@ -718,6 +718,7 @@ with tab2:
                             " ALSO include clear Kenyan/American Sign Language (KSL/ASL) visual handshape, location, and movement guides "
                             "for key scientific/subject terms so Deaf and hard-of-hearing learners understand completely."
                         )
+
                     if "Practical" in task:
                         auto_prompt = (
                             f"Act as a senior Science, ICT, and TVET Laboratory Instructor for '{curriculum}' at '{level}' level. "
@@ -742,8 +743,9 @@ with tab2:
                             f"If '{curriculum}' is International (IGCSE/IB), US, UK, NECTA, or NCDC, follow that exact curriculum's official structure. "
                             f"Reply strictly in {language}.{sign_addon}"
                         )
+
                     response = groq_client.chat.completions.create(model=MODEL_NAME, messages=[{"role": "user", "content": auto_prompt}])
-                    output_text = response.choices.message.content
+                    output_text = response.choices[0].message.content
                     st.session_state.last_auto_doc = {
                         "task": task,
                         "topic": topic,
@@ -761,6 +763,7 @@ with tab2:
         {doc["text"]}
         </div>
         """, unsafe_allow_html=True)
+
         # 🎥 VIDEO ZA PRACTICALS NA MASOMO (STEP-BY-STEP)
         if "Practical" in doc["task"] or "Somo Kamili" in doc["task"]:
             st.subheader("🎥 Video za Mafunzo ya Vitendo (Watch Step-by-Step)")
@@ -804,7 +807,7 @@ with tab2:
                     file_name=f"{school_name.replace(' ', '_')}_{custom_doc_title.replace(' ', '_')[:25]}.pdf",
                     mime="application/pdf",
                     use_container_width=True
-        )
+                )
 # -------------------------------------
 # TAB 3: SHULE SOLUTION HUB
 # -------------------------------------
