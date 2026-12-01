@@ -628,13 +628,72 @@ with tab1:
                     st.session_state.messages.append({"role": "assistant", "content": reply})
                     st.rerun()
                 except Exception as e:
-                    st.error(f"Groq API Error: {e}")
+                    st.error(f"Groq API Error: {e}") 
 # -------------------------------------
 # TAB 2: AI AUTOMATION (KENYA & GLOBAL)
 # -------------------------------------
+def tengeneza_pdf_rasmi(shule, exam_title, mtu_jina, mtu_cheo, curr_text, lvl_text, body_text, logo_file=None):
+    from fpdf import FPDF
+    import re
+    import tempfile
+    pdf = FPDF()
+    pdf.add_page()
+    pdf.set_auto_page_break(auto=True, margin=15)
+
+    # Kichwa Rasmi cha Shule (Header Banner)
+    pdf.set_fill_color(15, 35, 70)
+    pdf.rect(0, 0, 210, 34, "F")
+    # Bandika Logo ya Shule Kama Imepakiwa
+    if logo_file is not None:
+        try:
+            suffix = ".png" if "png" in logo_file.type.lower() else ".jpg"
+            with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
+                tmp.write(logo_file.getvalue())
+                tmp_path = tmp.name
+            pdf.image(tmp_path, x=12, y=5, w=24, h=24)
+            os.remove(tmp_path)
+        except Exception:
+            pass
+    pdf.set_text_color(255, 255, 255)
+    pdf.set_font("Helvetica", "B", 16)
+    pdf.set_y(6)
+    clean_shule = shule.upper().encode("latin-1", "ignore").decode("latin-1").strip()
+    pdf.cell(0, 8, clean_shule if clean_shule else "AI BRAIN SCHOOL", ln=True, align="C")
+    pdf.set_font("Helvetica", "B", 11)
+    clean_exam = exam_title.upper().encode("latin-1", "ignore").decode("latin-1").strip()
+    pdf.cell(0, 6, clean_exam, ln=True, align="C")
+    pdf.set_font("Helvetica", "", 8)
+    pdf.cell(0, 5, "Generated via AI Brain School | https://streamlit.app", ln=True, align="C")
+    # Taarifa za Mwanafunzi/Mwalimu, Darasa, na Tarehe
+    pdf.set_y(39)
+    pdf.set_text_color(15, 23, 42)
+    pdf.set_font("Helvetica", "B", 10)
+    role_label = "Student Name" if "Mwanafunzi" in mtu_cheo else "Prepared By"
+    clean_person = f"{role_label}: {mtu_jina}    |    Level: {lvl_text}    |    Date: {datetime.date.today()}".encode("latin-1", "ignore").decode("latin-1")
+    pdf.cell(0, 6, clean_person, ln=True)
+    clean_curr = f"Curriculum: {curr_text}".encode("latin-1", "ignore").decode("latin-1")
+    pdf.set_font("Helvetica", "I", 9)
+    pdf.set_text_color(71, 85, 105)
+    pdf.cell(0, 5, clean_curr, ln=True)
+    if "Mwanafunzi" in mtu_cheo:
+        pdf.set_font("Helvetica", "B", 10)
+        pdf.set_text_color(15, 23, 42)
+        pdf.cell(0, 7, "Marks / Score: ________ / ________      Teacher's Signature: ________________", ln=True)
+    pdf.ln(2)
+    pdf.set_draw_color(37, 99, 235)
+    pdf.line(10, pdf.get_y(), 200, pdf.get_y())
+    pdf.ln(5)
+    # Maudhui ya Kazi
+    pdf.set_text_color(15, 23, 42)
+    pdf.set_font("Helvetica", "", 11)
+    clean_body = re.sub(r"[#*`]", "", body_text)
+    clean_body = clean_body.encode("latin-1", "ignore").decode("latin-1")
+    pdf.multi_cell(0, 6.5, clean_body)
+
+    return bytes(pdf.output())
 with tab2:
     st.header("⚡ AI Automation Center (All Levels & Curricula)")
-    st.caption(f"Mtaala: **{curriculum}** • Ngazi: **{level}** • Cheo: **{st.session_state.user_role}**")
+    st.caption(f"Shule: **{school_name}** • Mtaala: **{curriculum}** • Ngazi: **{level}**")
     task = st.selectbox("Chagua Zana / Select Tool:", [
         "📋 Lesson Plan / Session Plan (Mpangilio wa Somo)",
         "📅 Schemes of Work / Course Outline (Mpangilio wa Muhula)",
@@ -648,7 +707,7 @@ with tab2:
     ])
     topic = st.text_input(
         "Weka Somo, Unit, Strand, au Maelezo:", 
-        placeholder="Mfano: Grade 7 Integrated Science, IGCSE Biology, au BSc Computer Science..."
+        placeholder="Mfano: Grade 7 Mathematics End of Term Exam, au IGCSE Biology..."
     )
     if st.button("🚀 Tengeneza Sasa / Generate Now", use_container_width=True):
         if topic.strip():
@@ -656,7 +715,7 @@ with tab2:
                 try:
                     auto_prompt = (
                         f"Act as a senior international and Kenyan Curriculum Developer (KICD, TVET-CDACC, IGCSE, IB, and University Professor). "
-                        f"Generate a detailed, official '{task}' for '{topic}' strictly following the '{curriculum}' curriculum standards "
+                        f"Generate a detailed, official '{task}' for '{topic}' at '{school_name}' strictly following the '{curriculum}' curriculum standards "
                         f"for the '{level}' level. "
                         f"If '{curriculum}' is Kenya CBC/CBET, include Strand, Sub-strand, Specific Learning Outcomes, Key Inquiry Questions, Core Competencies, and Values. "
                         f"If '{curriculum}' is International (IGCSE/IB), US, UK, NECTA, or NCDC, follow that exact curriculum's official structure. "
@@ -664,17 +723,54 @@ with tab2:
                     )
                     response = groq_client.chat.completions.create(model=MODEL_NAME, messages=[{"role": "user", "content": auto_prompt}])
                     output_text = response.choices[0].message.content
-                    st.success("✅ Kazi Imekamilika!")
-                    st.markdown(f"""
-                    <div style="background: rgba(30, 58, 138, 0.45); border: 1px solid #38BDF8; border-radius: 16px; padding: 18px; margin: 12px 0;">
-                    {output_text}
-                    </div>
-                    """, unsafe_allow_html=True)
-                    st.download_button("📥 Pakua Faili (.txt)", data=output_text, file_name="AI_Brain_Document.txt", mime="text/plain", use_container_width=True)
+                    st.session_state.last_auto_doc = {
+                        "task": task,
+                        "topic": topic,
+                        "text": output_text
+                    }
                 except Exception as e:
                     st.error(f"Hitilafu: {e}")
         else:
             st.warning("⚠️ Tafadhali weka Somo, Unit, au maelezo kwanza.")
+    if "last_auto_doc" in st.session_state and st.session_state.last_auto_doc:
+        doc = st.session_state.last_auto_doc
+        st.success("✅ Kazi Imekamilika!")
+        st.markdown(f"""
+        <div style="background: rgba(30, 58, 138, 0.45); border: 1px solid #38BDF8; border-radius: 16px; padding: 18px; margin: 12px 0;">
+        {doc["text"]}
+        </div>
+        """, unsafe_allow_html=True)
+        custom_doc_title = st.text_input("✏️ Hariri Kichwa cha Mtihani / Hati (Kwa ajili ya PDF):", value=doc["topic"])
+        dl1, dl2 = st.columns(2)
+        with dl1:
+            try:
+                pdf_bytes = tengeneza_pdf_rasmi(
+                    school_name, 
+                    custom_doc_title, 
+                    st.session_state.user_name, 
+                    st.session_state.user_role, 
+                    curriculum, 
+                    level, 
+                    doc["text"],
+                    logo_file=school_logo
+                )
+                st.download_button(
+                    "📄 Pakua PDF Rasmi (Printable PDF)",
+                    data=pdf_bytes,
+                    file_name=f"{school_name.replace(' ', '_')}_{custom_doc_title.replace(' ', '_')[:25]}.pdf",
+                    mime="application/pdf",
+                    use_container_width=True
+                )
+            except Exception as pdf_err:
+                st.warning(f"PDF haikupatikana: {pdf_err}")
+        with dl2:
+            st.download_button(
+                "📥 Pakua Maandishi (.txt)",
+                data=doc["text"],
+                file_name="AI_Brain_Document.txt",
+                mime="text/plain",
+                use_container_width=True
+            )
 # -------------------------------------
 # TAB 3: SHULE SOLUTION HUB
 # -------------------------------------
