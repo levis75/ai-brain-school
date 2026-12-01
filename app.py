@@ -422,23 +422,48 @@ if not groq_api_key:
     st.stop()
 groq_client = Groq(api_key=groq_api_key)
 def get_tts_lang(lang_name):
-    mapping = {"English": "en", "Kiswahili": "sw", "French (Français)": "fr", "Chinese (中文)": "zh-CN", "Spanish (Español)": "es", "Arabic (العربية)": "ar", "German (Deutsch)": "de", "Japanese (日本語)": "ja", "Portuguese (Português)": "pt", "Hindi (हिन्दी)": "hi"}
+    mapping = {
+        "English": "en", "Kiswahili": "sw", "🤟 Sign Language (KSL / ASL)": "en",
+        "French (Français)": "fr", "Chinese (中文)": "zh-CN", "Spanish (Español)": "es", 
+        "Arabic (العربية)": "ar", "German (Deutsch)": "de", "Japanese (日本語)": "ja", 
+        "Portuguese (Português)": "pt", "Hindi (हिन्दी)": "hi", "Kinyarwanda": "rw",
+        "Zulu (isiZulu)": "zu", "Hausa": "ha", "Yoruba": "yo"
+    }
     return mapping.get(lang_name, "en")
 def get_sr_lang(lang_name):
-    mapping = {"English": "en-US", "Kiswahili": "sw-KE", "French (Français)": "fr-FR", "Chinese (中文)": "zh-CN", "Spanish (Español)": "es-ES", "Arabic (العربية)": "ar-SA", "German (Deutsch)": "de-DE", "Japanese (日本語)": "ja-JP", "Portuguese (Português)": "pt-PT", "Hindi (हिन्दी)": "hi-IN"}
+    mapping = {
+        "English": "en-US", "Kiswahili": "sw-KE", "🤟 Sign Language (KSL / ASL)": "en-US",
+        "French (Français)": "fr-FR", "Chinese (中文)": "zh-CN", "Spanish (Español)": "es-ES", 
+        "Arabic (العربية)": "ar-SA", "German (Deutsch)": "de-DE", "Japanese (日本語)": "ja-JP", 
+        "Portuguese (Português)": "pt-PT", "Hindi (हिन्दी)": "hi-IN", "Kinyarwanda": "rw-RW",
+        "Zulu (isiZulu)": "zu-ZA", "Hausa": "ha-NG", "Yoruba": "yo-NG"
+    }
     return mapping.get(lang_name, "en-US")
-def pata_system_prompt(role, level, language, style):
+def pata_system_prompt(role, level, language, style, curriculum="🇰🇪 Kenya (CBC / CBET / KNEC)"):
     level_instructions = {
         "Pre-Primary (PP1 - PP2)": "Mtumiaji ni mtoto mdogo sana. Tumia maneno rahisi sana, mifano ya vitu vya kuchezea. Jibu kwa sentensi moja au mbili fupi. Tumia emojis nyingi.",
         "Lower Primary (Grade 1 - 3)": "Mtumiaji ni mwanafunzi mdogo. Tumia lugha rahisi sana, mifano ya nyumbani. Weka majibu mafupi.",
         "Upper Primary (Grade 4 - 6)": "Mtumiaji ni mwanafunzi wa darasa la juu la msingi. Tumia lugha nzuri lakini rahisi, na mifano halisi.",
         "Junior Secondary (Grade 7 - 9)": "Mtumiaji ni mwanafunzi wa JSS. Mpe maelezo ya kina kiasi, na changamoto kidogo za kufikiri.",
         "Senior Secondary (Grade 10 - 12)": "Mtumiaji ni mwanafunzi wa sekondari. Mpe majibu ya kina, yenye mifano ya kitaalamu.",
+        "TVET / CDACC": "Mtumiaji ni mwanafunzi wa TVET. Fokus kwenye ujuzi wa vitendo (practical skills).",
         "TVET / Vocational": "Mtumiaji ni mwanafunzi wa TVET. Fokus kwenye ujuzi wa vitendo (practical skills).",
         "College / University": "Mtumiaji ni mwanafunzi wa chuo. Mpe majibu ya kitaaluma, yenye kina, na uchambuzi wa hali ya juu."
     }
-    base = f"Wewe ni 'AI Brain School', mfumo mahiri wa AI unaoendesha shule nzima. Jibu kwa lugha ya {language} PEKEE. Ngazi ni {level}. {level_instructions.get(level, '')} Toa majibu ya vitendo, yenye kueleweka, na yenye huruma."
-    if style == "Mwalimu wa Hatua kwa Hatua (Step-by-Step Tutor)":
+    target_lang = "English (paired with Kenyan Sign Language - KSL & ASL visual sign guides)" if "Sign Language" in language else language
+    base = f"Wewe ni 'AI Brain School', mfumo mahiri wa AI unaoendesha shule nzima chini ya mtaala wa {curriculum}. Jibu kwa lugha ya {target_lang} PEKEE. Ngazi ni {level}. {level_instructions.get(level, '')} Toa majibu ya vitendo, yenye kueleweka, na yenye huruma."
+    if "Lugha ya Alama" in style or "Sign Language" in language:
+        base += """
+        MUHIMU SANA — MWONGOZO WA LUGHA YA ALAMA (DEAF / HARD-OF-HEARING INCLUSIVE SUPPORT — KSL & ASL):
+        1. Tumia sentensi fupi, safi, na zinazoonekana wazi (Visual-friendly formatting) kwa kutumia nukta (bullet points) na emoji zinazoonyesha vitendo.
+        2. Kwa kila dhana au neno muhimu la somo, weka sehemu maalum inayoitwa **🤟 Mwongozo wa Ishara (Sign Language Guide - KSL/ASL)** inayoeleza:
+           - **Muundo wa Mkono (Handshape):** Jinsi vidole vinavyokunjwa au kunyooshwa.
+           - **Mahali (Location):** Wapi pa kuweka mkono (mfano: kichwani, kifuani, mbele ya uso).
+           - **Mwendo & Uso (Movement & Facial Expression):** Jinsi mkono unavyosogea na ishara ya uso.
+        3. Onyesha pia **Mpangilio wa KSL/ASL (Sign Gloss)** kwa herufi kubwa (mfano: SCHOOL + GO + LEARN) ili mwanafunzi kiziwi aelewe haraka.
+        4. Epuka aya ndefu zenye maneno magumu; fundisha kwa picha ya maneno na hatua fupi fupi.
+        """
+    elif style == "Mwalimu wa Hatua kwa Hatua (Step-by-Step Tutor)":
         base += """
         KANUNI ZAKO ZA UFUNDISHAJI:
         1. Mwanafunzi akisema haelewi, USIMPE jibu la mwisho papo hapo.
