@@ -506,7 +506,8 @@ with tab1:
         with st.chat_message("assistant"):
             system_prompt = pata_system_prompt(st.session_state.user_role, level, language, teaching_style)
             try:
-                context_messages = [{"role": "system", "content": system_prompt}] + st.session_state.messages[-6:]
+                clean_history = [{"role": m["role"], "content": m["content"]} for m in st.session_state.messages[-6:]]
+                context_messages = [{"role": "system", "content": system_prompt}] + clean_history
                 stream = groq_client.chat.completions.create(model=MODEL_NAME, messages=context_messages, stream=True)
                 full_response = st.write_stream(chunk.choices[0].delta.content or "" for chunk in stream)
                 image_words = ["picture", "image", "diagram", "picha", "mchoro"]
