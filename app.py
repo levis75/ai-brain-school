@@ -20,7 +20,7 @@ def get_base64_img(img_path):
             return base64.b64encode(f.read()).decode()
     return ""
 # MUHIMU: Badilisha jina hapa likilingane na jina la picha uliyopandisha GitHub
-bg_b64 = get_base64_img("image_l2hfLY.png")
+bg_b64 = get_base64_img("image_9fe46bc5.jpg")
 page_bg_img = f'''
 <style>
 /* MAIN BACKGROUND WITH AI SCHOOL IMAGE */
