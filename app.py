@@ -582,7 +582,7 @@ with tab1:
                 if msg["role"] == "assistant":
                     if st.button("🔊 Sikiliza Jibu (Audio)", key=f"tts_{idx}"):
                         try:
-                            lang_code = "sw" if "Kiswahili" in language else "en"
+                            lang_code = get_tts_lang(language)
                             clean_text = msg["content"].replace("*", "").replace("#", "")[:1500]
                             tts = gTTS(text=clean_text, lang=lang_code)
                             fp = io.BytesIO()
@@ -595,6 +595,7 @@ with tab1:
     if "quick_prompt" in st.session_state and st.session_state.quick_prompt:
         user_input = st.session_state.quick_prompt
         st.session_state.quick_prompt = None
+
     if user_input:
         st.session_state.messages.append({"role": "user", "content": user_input})
         with st.chat_message("user"):
@@ -602,14 +603,13 @@ with tab1:
         with st.chat_message("assistant"):
             with st.spinner("Inafikiria..."):
                 try:
-                    system_prompt = pata_system_prompt(curriculum, level, language, teaching_style, st.session_state.user_role)
+                    system_prompt = pata_system_prompt(st.session_state.user_role, level, language, teaching_style, curriculum)
                     api_messages = [{"role": "system", "content": system_prompt}]
                     for m in st.session_state.messages[-10:]:
                         if isinstance(m["content"], str):
                             api_messages.append({"role": m["role"], "content": m["content"]})
-                    client = Groq(api_key=groq_api_key)
-                    response = client.chat.completions.create(
-                        model="llama-3.3-70b-versatile",
+                    response = groq_client.chat.completions.create(
+                        model=MODEL_NAME,
                         messages=api_messages,
                         temperature=0.5,
                         max_tokens=2048
