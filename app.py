@@ -15,18 +15,18 @@ import base64
 # 1. PAGE CONFIGURATION & BACKGROUND
 # =====================================
 st.set_page_config(page_title="AI Brain School", page_icon="🎓", layout="wide")
+
 def get_base64_img(img_path):
     if os.path.exists(img_path):
         with open(img_path, "rb") as f:
             return base64.b64encode(f.read()).decode()
     return ""
-# MUHIMU: Badilisha jina hapa likilingane na jina la picha uliyopandisha GitHub
 bg_b64 = get_base64_img("image_9fe46bc5.jpg")
 page_bg_img = f'''
 <style>
 /* MAIN BACKGROUND WITH AI SCHOOL IMAGE */
 [data-testid="stAppViewContainer"] {{
-    background-image: linear-gradient(rgba(9, 21, 43, 0.72), rgba(15, 35, 70, 0.80)), url("data:image/png;base64,{bg_b64}");
+    background-image: linear-gradient(rgba(9, 21, 43, 0.40), rgba(15, 35, 70, 0.50)), url("data:image/jpeg;base64,{bg_b64}");
     background-size: cover;
     background-position: center;
     background-attachment: fixed;
@@ -34,8 +34,8 @@ page_bg_img = f'''
 }}
 /* HEADER */
 [data-testid="stHeader"] {{
-    background: rgba(9, 21, 43, 0.75);
-    backdrop-filter: blur(10px);
+    background: rgba(9, 21, 43, 0.65);
+    backdrop-filter: blur(8px);
 }}
 /* SIDEBAR BUTTON */
 [data-testid="collapsedControl"] {{
@@ -44,10 +44,10 @@ page_bg_img = f'''
     border-radius: 10px !important;
     border: 1px solid #38BDF8 !important;
 }}
-/* MAIN CONTENT CARD */
+/* MAIN CONTENT CARD (Kioo chepesi ili picha ya nyuma ionekane wazi) */
 [data-testid="stMainBlockContainer"] {{
-    background: rgba(15, 35, 70, 0.70);
-    backdrop-filter: blur(10px);
+    background: rgba(9, 21, 43, 0.35);
+    backdrop-filter: blur(4px);
     border: 1px solid rgba(96, 165, 250, 0.45);
     box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.45);
     border-radius: 22px;
@@ -57,7 +57,7 @@ page_bg_img = f'''
 }}
 /* SIDEBAR */
 [data-testid="stSidebar"] {{
-    background: rgba(8, 18, 36, 0.92);
+    background: rgba(8, 18, 36, 0.90);
     border-right: 1px solid rgba(96, 165, 250, 0.25);
 }}
 /* HEADINGS */
@@ -73,7 +73,8 @@ h2, h3 {{
 }}
 /* NORMAL TEXT */
 p, label, .stMarkdown {{
-    color: #F1F5F9 !important;
+    color: #FFFFFF !important;
+    text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.8);
 }}
 /* INPUT BOXES & SELECT BOXES */
 input, textarea, div[data-baseweb="select"] > div {{
@@ -92,6 +93,7 @@ input, textarea, div[data-baseweb="select"] > div {{
 [data-testid="stFileUploader"] section span, 
 [data-testid="stFileUploader"] section small {{
     color: #0F172A !important;
+    text-shadow: none !important;
 }}
 [data-testid="stFileUploader"] section button {{
     background-color: #2563EB !important;
@@ -125,18 +127,19 @@ input, textarea, div[data-baseweb="select"] > div {{
 [data-testid="stAlert"] p {{
     color: #0F172A !important;
     font-weight: 700 !important;
+    text-shadow: none !important;
 }}
 /* CHAT MESSAGES */
 [data-testid="stChatMessage"] {{
-    background: rgba(30, 58, 138, 0.55) !important;
-    border: 1px solid rgba(147, 197, 253, 0.30) !important;
+    background: rgba(15, 35, 70, 0.65) !important;
+    border: 1px solid rgba(147, 197, 253, 0.35) !important;
     border-radius: 16px !important;
     padding: 12px !important;
     margin-bottom: 10px !important;
 }}
 /* TABS */
 button[data-baseweb="tab"] {{
-    color: #CBD5E1 !important;
+    color: #FFFFFF !important;
     font-weight: 700 !important;
 }}
 button[data-baseweb="tab"][aria-selected="true"] {{
@@ -156,7 +159,7 @@ button[data-baseweb="tab"][aria-selected="true"] {{
 }}
 /* CHAT INPUT BOX FIX */
 [data-testid="stChatInput"] {{
-    background-color: rgba(15, 35, 70, 0.95) !important;
+    background-color: rgba(15, 35, 70, 0.90) !important;
     border: 2px solid #38BDF8 !important;
     border-radius: 16px !important;
 }}
