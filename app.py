@@ -303,7 +303,6 @@ with st.sidebar:
     # 2. Jina na Cheo
     st.write(f"👤 **{st.session_state.user_name}**")
     st.write(f"🏷️ *{st.session_state.user_role}*")
-
     # 3. API Key (Salama kutoka Streamlit Secrets)
     try:
         groq_api_key = st.secrets["GROQ_API_KEY"]
@@ -392,15 +391,17 @@ with st.sidebar:
     }
     level = st.selectbox("Ngazi ya Elimu / Class Level:", levels_by_curriculum[curriculum])
     language = st.selectbox("Lugha / Language:", [
-        "English", "Kiswahili", "Chinese (中文)", "French (Français)", 
-        "Spanish (Español)", "Arabic (العربية)", "Hindi (हिन्दी)",
-        "Portuguese (Português)", "German (Deutsch)", "Japanese (日本語)",
-        "Kinyarwanda", "Zulu (isiZulu)", "Hausa", "Yoruba"
+        "English", "Kiswahili", "🤟 Sign Language (KSL / ASL)", 
+        "Chinese (中文)", "French (Français)", "Spanish (Español)", 
+        "Arabic (العربية)", "Hindi (हिन्दी)", "Portuguese (Português)", 
+        "German (Deutsch)", "Japanese (日本語)", "Kinyarwanda", 
+        "Zulu (isiZulu)", "Hausa", "Yoruba"
     ])
     teaching_style = st.selectbox("Mtindo wa Kufundisha / Teaching Style:", [
         "Kawaida (Normal Chat)",
         "Mwalimu wa Hatua kwa Hatua (Step-by-Step Tutor)",
-        "Kirafiki (Friend Mode)"
+        "Kirafiki (Friend Mode)",
+        "🤟 Lugha ya Alama (Sign Language - KSL / ASL)"
     ])
     st.divider()
     if st.button("🗑️ Clear Chat Screen", use_container_width=True):
