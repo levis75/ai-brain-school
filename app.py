@@ -629,7 +629,7 @@ with tab1:
                 except Exception as e:
                     st.error(f"Groq API Error: {e}") 
 # -------------------------------------
-# TAB 2: AI AUTOMATION (KENYA & GLOBAL)
+# TAB 2: AI AUTOMATION, PRACTICALS & VIDEO LAB
 # -------------------------------------
 def tengeneza_pdf_rasmi(shule, exam_title, mtu_jina, mtu_cheo, curr_text, lvl_text, body_text, logo_file=None):
     from fpdf import FPDF
@@ -638,7 +638,6 @@ def tengeneza_pdf_rasmi(shule, exam_title, mtu_jina, mtu_cheo, curr_text, lvl_te
     pdf = FPDF()
     pdf.add_page()
     pdf.set_auto_page_break(auto=True, margin=15)
-
     # Kichwa Rasmi cha Shule (Header Banner)
     pdf.set_fill_color(15, 35, 70)
     pdf.rect(0, 0, 210, 34, "F")
@@ -691,13 +690,14 @@ def tengeneza_pdf_rasmi(shule, exam_title, mtu_jina, mtu_cheo, curr_text, lvl_te
 
     return bytes(pdf.output())
 with tab2:
-    st.header("⚡ AI Automation Center (All Levels & Curricula)")
+    st.header("⚡ AI Automation, Practicals & All Subjects Lab")
     st.caption(f"Shule: **{school_name}** • Mtaala: **{curriculum}** • Ngazi: **{level}**")
     task = st.selectbox("Chagua Zana / Select Tool:", [
+        "🔬 Practical / Lab Experiment + Video Guide (Vitendo - Biology, Chem, Physics, ICT...)",
+        "📚 Somo Kamili / Full Subject Mastery + Video (Masomo Yote)",
         "📋 Lesson Plan / Session Plan (Mpangilio wa Somo)",
         "📅 Schemes of Work / Course Outline (Mpangilio wa Muhula)",
         "📊 Assessment Rubric / Marking Scheme",
-        "📚 Tengeneza Lesson / Lecture Notes", 
         "📝 Tengeneza Mtihani / Quiz & Exams", 
         "🎓 Research / Project Proposal Guide (TVET & University)",
         "✉️ Andaa Barua / Official School Letter", 
@@ -705,23 +705,45 @@ with tab2:
         "🎤 Andaa Hotuba / Speech Writing"
     ])
     topic = st.text_input(
-        "Weka Somo, Unit, Strand, au Maelezo:", 
-        placeholder="Mfano: Grade 7 Mathematics End of Term Exam, au IGCSE Biology..."
+        "Weka Somo, Practical, Unit, au Mada:", 
+        placeholder="Mfano: Biology Food Tests Practical, Osmosis in Potatoes, Chemistry Titration, au ICT Networking..."
     )
     if st.button("🚀 Tengeneza Sasa / Generate Now", use_container_width=True):
         if topic.strip():
-            with st.spinner("AI inatengeneza kazi yako kulingana na mtaala uliouchagua..."):
+            with st.spinner("AI inaandaa somo, hatua za vitendo, na video za mafunzo..."):
                 try:
-                    auto_prompt = (
-                        f"Act as a senior international and Kenyan Curriculum Developer (KICD, TVET-CDACC, IGCSE, IB, and University Professor). "
-                        f"Generate a detailed, official '{task}' for '{topic}' at '{school_name}' strictly following the '{curriculum}' curriculum standards "
-                        f"for the '{level}' level. "
-                        f"If '{curriculum}' is Kenya CBC/CBET, include Strand, Sub-strand, Specific Learning Outcomes, Key Inquiry Questions, Core Competencies, and Values. "
-                        f"If '{curriculum}' is International (IGCSE/IB), US, UK, NECTA, or NCDC, follow that exact curriculum's official structure. "
-                        f"Reply strictly in {language}."
-                    )
+                    sign_addon = ""
+                    if "Sign Language" in language or "Lugha ya Alama" in teaching_style:
+                        sign_addon = (
+                            " ALSO include clear Kenyan/American Sign Language (KSL/ASL) visual handshape, location, and movement guides "
+                            "for key scientific/subject terms so Deaf and hard-of-hearing learners understand completely."
+                        )
+                    if "Practical" in task:
+                        auto_prompt = (
+                            f"Act as a senior Science, ICT, and TVET Laboratory Instructor for '{curriculum}' at '{level}' level. "
+                            f"Create a complete, easy-to-follow Step-by-Step Practical Guide for '{topic}'. "
+                            f"Include: 1) Aim/Objective, 2) Apparatus & Reagents/Tools Needed, 3) Safety Precautions, "
+                            f"4) Detailed Step-by-Step Procedure tailored to {level} students, 5) Expected Observations & Results Table, "
+                            f"and 6) Conclusion & Exam Questions. Reply strictly in {language}.{sign_addon}"
+                        )
+                    elif "Somo Kamili" in task:
+                        auto_prompt = (
+                            f"Act as an expert Master Teacher for '{curriculum}' at '{level}' level. "
+                            f"Teach the topic '{topic}' thoroughly from start to finish until both student and teacher understand completely. "
+                            f"Include simple definitions, real-life examples, step-by-step worked examples, summary notes, and 5 practice questions with answers. "
+                            f"Reply strictly in {language}.{sign_addon}"
+                        )
+                    else:
+                        auto_prompt = (
+                            f"Act as a senior international and Kenyan Curriculum Developer (KICD, TVET-CDACC, IGCSE, IB, and University Professor). "
+                            f"Generate a detailed, official '{task}' for '{topic}' at '{school_name}' strictly following the '{curriculum}' curriculum standards "
+                            f"for the '{level}' level. "
+                            f"If '{curriculum}' is Kenya CBC/CBET, include Strand, Sub-strand, Specific Learning Outcomes, Key Inquiry Questions, Core Competencies, and Values. "
+                            f"If '{curriculum}' is International (IGCSE/IB), US, UK, NECTA, or NCDC, follow that exact curriculum's official structure. "
+                            f"Reply strictly in {language}.{sign_addon}"
+                        )
                     response = groq_client.chat.completions.create(model=MODEL_NAME, messages=[{"role": "user", "content": auto_prompt}])
-                    output_text = response.choices[0].message.content
+                    output_text = response.choices.message.content
                     st.session_state.last_auto_doc = {
                         "task": task,
                         "topic": topic,
@@ -730,7 +752,7 @@ with tab2:
                 except Exception as e:
                     st.error(f"Hitilafu: {e}")
         else:
-            st.warning("⚠️ Tafadhali weka Somo, Unit, au maelezo kwanza.")
+            st.warning("⚠️ Tafadhali weka Somo, Practical, au maelezo kwanza.")
     if "last_auto_doc" in st.session_state and st.session_state.last_auto_doc:
         doc = st.session_state.last_auto_doc
         st.success("✅ Kazi Imekamilika!")
@@ -739,7 +761,30 @@ with tab2:
         {doc["text"]}
         </div>
         """, unsafe_allow_html=True)
-        custom_doc_title = st.text_input("✏️ Hariri Kichwa cha Mtihani / Hati (Kwa ajili ya PDF):", value=doc["topic"])
+        # 🎥 VIDEO ZA PRACTICALS NA MASOMO (STEP-BY-STEP)
+        if "Practical" in doc["task"] or "Somo Kamili" in doc["task"]:
+            st.subheader("🎥 Video za Mafunzo ya Vitendo (Watch Step-by-Step)")
+            try:
+                with DDGS() as ddgs:
+                    q_type = "practical lab experiment" if "Practical" in doc["task"] else "lesson tutorial"
+                    video_query = f"{doc['topic']} {level} {q_type}"
+                    vid_results = list(ddgs.videos(video_query, max_results=3))
+                if vid_results:
+                    for v in vid_results:
+                        v_title = v.get("title", "Video ya Mafunzo")
+                        v_url = v.get("content", v.get("href", ""))
+                        if v_url:
+                            st.markdown(f"▶️ **[{v_title}]({v_url})**")
+                            if "youtube.com" in v_url or "youtu.be" in v_url:
+                                try:
+                                    st.video(v_url)
+                                except Exception:
+                                    pass
+                else:
+                    st.info(f"Tafuta video kwenye YouTube: {doc['topic']} {level}")
+            except Exception:
+                st.info("Tumia mwongozo wa hatua kwa hatua hapo juu kufanya jaribio hili.")
+        custom_doc_title = st.text_input("✏️ Hariri Kichwa cha Mtihani / Practical / Hati (Kwa ajili ya PDF):", value=doc["topic"])
         dl1, dl2 = st.columns(2)
         with dl1:
             try:
@@ -759,17 +804,7 @@ with tab2:
                     file_name=f"{school_name.replace(' ', '_')}_{custom_doc_title.replace(' ', '_')[:25]}.pdf",
                     mime="application/pdf",
                     use_container_width=True
-                )
-            except Exception as pdf_err:
-                st.warning(f"PDF haikupatikana: {pdf_err}")
-        with dl2:
-            st.download_button(
-                "📥 Pakua Maandishi (.txt)",
-                data=doc["text"],
-                file_name="AI_Brain_Document.txt",
-                mime="text/plain",
-                use_container_width=True
-            )
+        )
 # -------------------------------------
 # TAB 3: SHULE SOLUTION HUB
 # -------------------------------------
