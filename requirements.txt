@@ -2,3 +2,4 @@ streamlit
 groq
 ddgs
 gTTS
+fpdf2 
