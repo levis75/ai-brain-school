@@ -11,85 +11,95 @@ import hashlib
 import sqlite3
 import datetime
 # =====================================
-# 1. PAGE CONFIGURATION & BACKGROUND (MPYA & YA KISASA)
+# 1. PAGE CONFIGURATION & BACKGROUND
 # =====================================
 st.set_page_config(page_title="AI Brain School", page_icon="🎓", layout="wide")
-page_bg_img = '''
+def get_base64_img(img_path):
+    if os.path.exists(img_path):
+        with open(img_path, "rb") as f:
+            return base64.b64encode(f.read()).decode()
+    return ""
+# MUHIMU: Badilisha jina hapa likilingane na jina la picha uliyopandisha GitHub
+bg_b64 = get_base64_img("image_l2hfLY.png")
+page_bg_img = f'''
 <style>
-/* MAIN BACKGROUND - Rangi ya Bluu ya Kisasa yenye Mng'ao */
-[data-testid="stAppViewContainer"] {
-    background: linear-gradient(135deg, #09152B 0%, #122B54 50%, #1B4985 100%);
+/* MAIN BACKGROUND WITH AI SCHOOL IMAGE */
+[data-testid="stAppViewContainer"] {{
+    background-image: linear-gradient(rgba(9, 21, 43, 0.72), rgba(15, 35, 70, 0.80)), url("data:image/png;base64,{bg_b64}");
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
     font-family: 'Segoe UI', sans-serif;
-}
+}}
 /* HEADER */
-[data-testid="stHeader"] {
-    background: rgba(9, 21, 43, 0.85);
+[data-testid="stHeader"] {{
+    background: rgba(9, 21, 43, 0.75);
     backdrop-filter: blur(10px);
-}
-/* SIDEBAR BUTTON (Kishale cha >> juu kushoto king'ae) */
-[data-testid="collapsedControl"] {
+}}
+/* SIDEBAR BUTTON */
+[data-testid="collapsedControl"] {{
     color: #FFFFFF !important;
     background-color: #2563EB !important;
     border-radius: 10px !important;
     border: 1px solid #38BDF8 !important;
-}
-/* MAIN CONTENT CARD - Kioo cha Kisasa (Glassmorphism) */
-[data-testid="stMainBlockContainer"] {
-    background: rgba(15, 35, 70, 0.85);
-    backdrop-filter: blur(12px);
-    border: 1px solid rgba(96, 165, 250, 0.35);
+}}
+/* MAIN CONTENT CARD */
+[data-testid="stMainBlockContainer"] {{
+    background: rgba(15, 35, 70, 0.70);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(96, 165, 250, 0.45);
     box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.45);
     border-radius: 22px;
     padding: 2rem;
     margin-top: 1rem;
     color: #F8FAFC;
-}
+}}
 /* SIDEBAR */
-[data-testid="stSidebar"] {
-    background: #081224;
-    border-right: 1px solid rgba(96, 165, 250, 0.2);
-}
+[data-testid="stSidebar"] {{
+    background: rgba(8, 18, 36, 0.92);
+    border-right: 1px solid rgba(96, 165, 250, 0.25);
+}}
 /* HEADINGS */
-h1 {
+h1 {{
     background: linear-gradient(90deg, #60A5FA, #34D399);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     font-weight: 900 !important;
-}
-h2, h3 {
+}}
+h2, h3 {{
     color: #93C5FD !important;
     font-weight: 700 !important;
-}
+}}
 /* NORMAL TEXT */
-p, label, .stMarkdown {
+p, label, .stMarkdown {{
     color: #F1F5F9 !important;
-}
+}}
 /* INPUT BOXES & SELECT BOXES */
-input, textarea, div[data-baseweb="select"] > div {
+input, textarea, div[data-baseweb="select"] > div {{
     background-color: #FFFFFF !important;
     color: #0F172A !important;
     border-radius: 12px !important;
     border: 2px solid #38BDF8 !important;
     font-weight: 500 !important;
-}
+}}
 /* FILE UPLOADER FIX */
-[data-testid="stFileUploader"] section {
+[data-testid="stFileUploader"] section {{
     background-color: rgba(255, 255, 255, 0.95) !important;
     border-radius: 12px !important;
     border: 2px dashed #38BDF8 !important;
-}
+}}
 [data-testid="stFileUploader"] section span, 
-[data-testid="stFileUploader"] section small {
+[data-testid="stFileUploader"] section small {{
     color: #0F172A !important;
-}
-[data-testid="stFileUploader"] section button {
+}}
+[data-testid="stFileUploader"] section button {{
     background-color: #2563EB !important;
     color: #FFFFFF !important;
     border: none !important;
     font-weight: bold !important;
-}
+}}
 /* ALL BUTTONS */
-.stButton > button, [data-testid="stFormSubmitButton"] > button {
+.stButton > button, [data-testid="stFormSubmitButton"] > button {{
     background: linear-gradient(90deg, #2563EB 0%, #06B6D4 100%) !important;
     color: #FFFFFF !important;
     border: none !important;
@@ -99,77 +109,70 @@ input, textarea, div[data-baseweb="select"] > div {
     padding: 0.75rem 1.5rem !important;
     box-shadow: 0 4px 15px rgba(6, 182, 212, 0.4) !important;
     transition: all 0.3s ease !important;
-}
-.stButton > button:hover, [data-testid="stFormSubmitButton"] > button:hover {
+}}
+.stButton > button:hover, [data-testid="stFormSubmitButton"] > button:hover {{
     background: linear-gradient(90deg, #1D4ED8 0%, #0891B2 100%) !important;
     transform: translateY(-2px) !important;
     box-shadow: 0 6px 20px rgba(6, 182, 212, 0.6) !important;
-}
-/* ALERTS / INFO BOXES (Maandishi ya "Karibu tena" yasomeke wazi) */
-[data-testid="stAlert"] {
+}}
+/* ALERTS / INFO BOXES */
+[data-testid="stAlert"] {{
     background-color: #E0F2FE !important;
     border: 2px solid #38BDF8 !important;
     border-radius: 14px !important;
-}
-[data-testid="stAlert"] p {
+}}
+[data-testid="stAlert"] p {{
     color: #0F172A !important;
     font-weight: 700 !important;
-}
+}}
 /* CHAT MESSAGES */
-[data-testid="stChatMessage"] {
-    background: rgba(30, 58, 138, 0.45) !important;
-    border: 1px solid rgba(147, 197, 253, 0.25) !important;
+[data-testid="stChatMessage"] {{
+    background: rgba(30, 58, 138, 0.55) !important;
+    border: 1px solid rgba(147, 197, 253, 0.30) !important;
     border-radius: 16px !important;
     padding: 12px !important;
     margin-bottom: 10px !important;
-}
+}}
 /* TABS */
-button[data-baseweb="tab"] {
+button[data-baseweb="tab"] {{
     color: #CBD5E1 !important;
     font-weight: 700 !important;
-}
-button[data-baseweb="tab"][aria-selected="true"] {
+}}
+button[data-baseweb="tab"][aria-selected="true"] {{
     color: #38BDF8 !important;
     border-bottom-color: #38BDF8 !important;
-}
+}}
 /* WELCOME BANNER CARD */
-.welcome-card {
-    background: linear-gradient(90deg, rgba(37, 99, 235, 0.35) 0%, rgba(6, 182, 212, 0.25) 100%);
-    border: 1px solid rgba(56, 189, 248, 0.45);
+.welcome-card {{
+    background: linear-gradient(90deg, rgba(37, 99, 235, 0.45) 0%, rgba(6, 182, 212, 0.35) 100%);
+    border: 1px solid rgba(56, 189, 248, 0.50);
     border-radius: 18px;
     padding: 18px 22px;
     margin-bottom: 18px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-}
+}}
 /* CHAT INPUT BOX FIX */
-[data-testid="stChatInput"] {
+[data-testid="stChatInput"] {{
     background-color: rgba(15, 35, 70, 0.95) !important;
     border: 2px solid #38BDF8 !important;
     border-radius: 16px !important;
-}
-[data-testid="stChatInput"] textarea {
+}}
+[data-testid="stChatInput"] textarea {{
     color: #0F172A !important;
     background-color: #FFFFFF !important;
-}
-/* AUDIO INPUT BOX FIX */
-[data-testid="stAudioInput"] {
-    background-color: rgba(30, 58, 138, 0.5) !important;
-    border: 1px solid #38BDF8 !important;
-    border-radius: 14px !important;
-    padding: 8px !important;
-}
+}}
 /* MOBILE FRIENDLY */
-@media (max-width: 768px) {
-    [data-testid="stMainBlockContainer"] {
+@media (max-width: 768px) {{
+    [data-testid="stMainBlockContainer"] {{
         padding: 1rem;
         border-radius: 14px;
-    }
-    h1 {
+    }}
+    h1 {{
         font-size: 1.75rem !important;
-    }
-}
+    }}
+}}
 </style>
 '''
 st.markdown(page_bg_img, unsafe_allow_html=True)
