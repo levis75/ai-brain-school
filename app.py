@@ -985,47 +985,164 @@ with tab3:
         conn = sqlite3.connect("school_meetings.db")
         c = conn.cursor()
 # -------------------------------------
-# TAB 4: PARENT & CAREER HUB
+# TAB 4: PARENT & VOICE CAREER HUB
 # -------------------------------------
 with tab4:
-    st.header("👨‍👩‍👧 Parent & Career Hub")
+    st.header("👨‍👩‍👧 Parent & 🎙️ AI Voice Career Hub")
+    st.caption(f"Shule: **{school_name}** • Mtaala: **{curriculum}** • Ngazi: **{level}**")
     col_pc1, col_pc2 = st.columns(2)
     
     with col_pc1:
-        st.subheader("📝 Andaa Ripoti ya Mzazi")
+        st.subheader("📝 Andaa Ripoti ya Mzazi (Ongea au Andika)")
         student_name_input = st.text_input("Jina la Mwanafunzi:", placeholder="Mfano: Amina Juma", key="parent_student_input")
-        teacher_notes = st.text_area("Maelezo mafupi ya maendeleo:", placeholder="Mfano: Ana bidii kwenye Sayansi, anahitaji mazoezi zaidi ya Kiingereza...")
-        if st.button("📄 Andaa Ripoti", use_container_width=True):
+        
+        rep_audio = st.audio_input("🎤 Rekodi maelezo ya mwanafunzi kwa sauti (Si lazima):", key="parent_rep_mic")
+        spoken_rep = ""
+        if rep_audio is not None:
+            try:
+                with st.spinner("🎧 Inasikiliza maelezo ya mwalimu..."):
+                    tr_rep = groq_client.audio.transcriptions.create(
+                        file=("report.wav", rep_audio.getvalue()),
+                        model="whisper-large-v3-turbo",
+                        response_format="text"
+                    )
+                    spoken_rep = str(tr_rep).strip()
+                    st.info(f"🗣️ **Ulichosema:** {spoken_rep}")
+            except Exception as e:
+                st.warning(f"Sauti haikusomeka: {e}")
+
+        teacher_notes = st.text_area(
+            "Maelezo mafupi ya maendeleo:", 
+            value=spoken_rep,
+            placeholder="Mfano: Ana bidii kwenye Sayansi, anahitaji mazoezi zaidi ya Kiingereza...",
+            height=110
+        )
+        if st.button("📄 Andaa Ripoti Rasmi ya Mzazi", use_container_width=True):
             if student_name_input.strip() and teacher_notes.strip():
-                with st.spinner("Inaandaa ripoti..."):
+                with st.spinner("AI inaandaa ripoti rasmi ya mzazi..."):
                     try:
-                        report_prompt = f"Andika ripoti nzuri ya maendeleo kwa mzazi wa {student_name_input} ({curriculum}). Maelezo: '{teacher_notes}'. Jibu kwa {language}."
+                        report_prompt = f"""
+                        Wewe ni Mwalimu Mkuu / Mwalimu wa Darasa katika shule ya '{school_name}'.
+                        Andika barua/ripoti rasmi, yenye heshima na upendo kwa mzazi/mlezi wa mwanafunzi '{student_name_input}' ({level}, mtaala wa {curriculum}).
+                        Maelezo ya maendeleo yake: '{teacher_notes}'.
+                        Panga ripoti vizuri (Maendeleo ya Masomo, Tabia & Vipaji, Maeneo ya Kuboresha, na Ushauri kwa Mzazi).
+                        Jibu kwa lugha ya {language}.
+                        """
                         response = groq_client.chat.completions.create(model=MODEL_NAME, messages=[{"role": "user", "content": report_prompt}])
                         rep_text = response.choices[0].message.content
-                        st.success("✅ Ripoti Imekamilika!")
-                        st.markdown(rep_text)
-                        st.download_button("📥 Pakua Ripoti", data=rep_text, file_name=f"Ripoti_{student_name_input}.txt", mime="text/plain", use_container_width=True)
+                        st.session_state.last_parent_report = {
+                            "student": student_name_input,
+                            "text": rep_text
+                        }
                     except Exception as e:
                         st.error(f"Hitilafu: {e}")
             else:
                 st.warning("⚠️ Tafadhali jaza jina la mwanafunzi na maelezo.")
+
+        if "last_parent_report" in st.session_state and st.session_state.last_parent_report:
+            pr = st.session_state.last_parent_report
+            st.success("✅ Ripoti Imekamilika!")
+            st.markdown(f"""
+            <div style="background: rgba(30, 58, 138, 0.45); border: 1px solid #38BDF8; border-radius: 14px; padding: 14px; margin: 10px 0;">
+            {pr["text"]}
+            </div>
+            """, unsafe_allow_html=True)
+            try:
+                rep_pdf = tengeneza_pdf_rasmi(
+                    school_name,
+                    f"STUDENT PROGRESS REPORT: {pr['student']}",
+                    st.session_state.user_name,
+                    st.session_state.user_role,
+                    curriculum,
+                    level,
+                    pr["text"],
+                    logo_file=school_logo
+                )
+                st.download_button(
+                    "📄 Pakua Ripoti ya Mzazi (PDF)",
+                    data=rep_pdf,
+                    file_name=f"Ripoti_{pr['student'].replace(' ', '_')}.pdf",
+                    mime="application/pdf",
+                    use_container_width=True
+                )
+            except Exception:
+                st.download_button("📥 Pakua Ripoti (.txt)", data=pr["text"], file_name=f"Ripoti_{pr['student']}.txt", use_container_width=True)
                 
     with col_pc2:
-        st.subheader("🎓 Ushauri wa Kazi (Career)")
-        interests = st.text_area("Unapenda nini au una vipaji gani?", placeholder="Mfano: Napenda kompyuta, hesabu, kusaidia wagonjwa, au kuchora...")
-        if st.button("🌟 Nipe Ushauri wa Kazi", use_container_width=True):
+        st.subheader("🎓 Ushauri wa Taaluma (Career Guidance — Ongea au Andika)")
+        st.caption("Ongea au andika masomo unayopenda, vipaji vyako, na ndoto zako—AI itakusikiliza na kukueleza kazi zinazokufaa na kwa nini!")
+
+        car_audio = st.audio_input("🎤 Bonyeza hapa uongee kuhusu unachopenda na ndoto zako:", key="career_mic")
+        spoken_career = ""
+        if car_audio is not None:
+            try:
+                with st.spinner("🎧 Mshauri wa AI anasikiliza ndoto na vipaji vyako..."):
+                    tr_car = groq_client.audio.transcriptions.create(
+                        file=("career.wav", car_audio.getvalue()),
+                        model="whisper-large-v3-turbo",
+                        response_format="text"
+                    )
+                    spoken_career = str(tr_car).strip()
+                    st.info(f"🗣️ **Ulichosema:** {spoken_career}")
+            except Exception as e:
+                st.warning(f"Sauti haikusomeka: {e}")
+
+        interests = st.text_area(
+            "Au andika / hariri unachopenda na vipaji vyako:", 
+            value=spoken_career,
+            placeholder="Mfano: Napenda kompyuta, hesabu, kusaidia wagonjwa, kujenga vitu, au kuchora...",
+            height=110
+        )
+        if st.button("🌟 Sikiliza & Nipe Ushauri wa Taaluma", use_container_width=True):
             if interests.strip():
-                with st.spinner("Inatafuta ushauri bora..."):
+                with st.spinner("AI inachambua vipaji vyako na kupanga njia yako ya mafanikio..."):
                     try:
-                        career_prompt = f"Mshauri wa kazi kwa mwanafunzi wa {level} ({curriculum}). Anapenda: '{interests}'. Pendekeza kazi 3, masomo ya kuzingatia, na kwa nini. Jibu kwa {language}."
+                        career_prompt = f"""
+                        Wewe ni Mshauri Mkuu wa Taaluma (Senior Career & Academic Counselor) katika '{school_name}'.
+                        Mwanafunzi yupo ngazi ya '{level}' chini ya mtaala wa '{curriculum}'.
+                        Amesema anapenda / ana vipaji hivi: '{interests}'.
+
+                        Mpe ushauri wa kina, wenye kutia moyo, na ulio wazi katika lugha ya {language}:
+                        1. **Njia Bora ya Mtaala (Recommended Pathway):** Mfano kwa Kenya CBC (STEM, Social Sciences, Arts & Sports Science, au TVET/CDACC) au mtaala husika.
+                        2. **Taaluma 3 Bora Zinazomfaa Zaidi (Top 3 Recommended Careers):** Kwa kila taaluma, eleza **KWA NINI** inamfaa kulingana na aliyosema na fursa zake za baadaye.
+                        3. **Masomo Muhimu ya Kuzingatia Sasa Hivi (Key Subjects to Focus On):** Orodhesha masomo anayopaswa kuyatia mkazo darasani.
+                        4. **Hatua 3 za Kuanza Leo (Actionable Next Steps):** Mpe hatua rahisi anazoweza kuanza kufanya sasa hivi akiwa shuleni.
+                        """
                         response = groq_client.chat.completions.create(model=MODEL_NAME, messages=[{"role": "user", "content": career_prompt}])
-                        st.success("✅ Ushauri Umekamilika!")
-                        st.markdown(response.choices[0].message.content)
+                        st.session_state.last_career_advice = response.choices[0].message.content
                     except Exception as e:
                         st.error(f"Hitilafu: {e}")
             else:
-                st.warning("⚠️ Tafadhali andika unachopenda kwanza.")
+                st.warning("⚠️ Tafadhali ongea au andika unachopenda kwanza.")
 
+        if "last_career_advice" in st.session_state and st.session_state.last_career_advice:
+            ca_text = st.session_state.last_career_advice
+            st.success("✅ Ushauri wa Taaluma Umekamilika!")
+            st.markdown(f"""
+            <div style="background: rgba(30, 58, 138, 0.45); border: 1px solid #38BDF8; border-radius: 14px; padding: 14px; margin: 10px 0;">
+            {ca_text}
+            </div>
+            """, unsafe_allow_html=True)
+            try:
+                ca_pdf = tengeneza_pdf_rasmi(
+                    school_name,
+                    "PERSONALIZED CAREER GUIDANCE REPORT",
+                    st.session_state.user_name,
+                    st.session_state.user_role,
+                    curriculum,
+                    level,
+                    ca_text,
+                    logo_file=school_logo
+                )
+                st.download_button(
+                    "📄 Pakua Ushauri wa Taaluma (PDF)",
+                    data=ca_pdf,
+                    file_name=f"Career_Guidance_{st.session_state.user_name.replace(' ', '_')}.pdf",
+                    mime="application/pdf",
+                    use_container_width=True
+                )
+            except Exception:
+                st.download_button("📥 Pakua Ushauri (.txt)", data=ca_text, file_name="Career_Guidance.txt", use_container_width=True)
 # -------------------------------------
 # TAB 5: GRADING & ANALYSIS
 # -------------------------------------
