@@ -1309,4 +1309,34 @@ with tab5:
                 r_col1, r_col2 = st.columns(2)
                 with r_col1:
                     try:
+                        rem_pdf = tengeneza_pdf_rasmi(
+                            school_name,
+                            f"ACADEMIC REPORT & REMEDIAL PLAN: {rd['student']}",
+                            st.session_state.user_name,
+                            st.session_state.user_role,
+                            curriculum,
+                            level,
+                            full_report_body,
+                            logo_file=school_logo
+                        )
+                        st.download_button(
+                            "📄 Pakua Report Card (PDF Rasmi)",
+                            data=rem_pdf,
+                            file_name=f"Report_Card_{rd['student'].replace(' ', '_')}.pdf",
+                            mime="application/pdf",
+                            use_container_width=True
+                        )
+                    except Exception:
+                        st.download_button("📥 Pakua Mpango (.txt)", data=full_report_body, file_name=f"Plan_{rd['student']}.txt", use_container_width=True)
+                with r_col2:
+                    st.download_button(
+                        "📥 Pakua Maandishi (.txt)",
+                        data=full_report_body,
+                        file_name=f"Plan_{rd['student']}.txt",
+                        mime="text/plain",
+                        use_container_width=True
+                    )
+    else:
+        st.info("ℹ️ Sehemu hii ya kuingiza alama ni kwa ajili ya Walimu, Wakuu wa Shule, na Wazazi (wanaoangalia matokeo ya watoto wao). Kama mwanafunzi, tumia **Tab 1 (Chat & Learn)** au **Tab 2 (Practicals & Revision)** kujipima!")
+
                         
