@@ -808,32 +808,182 @@ with tab2:
                 mime="application/pdf",
                 use_container_width=True
             )
+ # -------------------------------------
+# TAB 3: SHULE SOLUTION HUB & AI VOICE SECRETARY
 # -------------------------------------
-# TAB 3: SHULE SOLUTION HUB
-# -------------------------------------
+def init_meetings_db():
+    conn = sqlite3.connect("school_meetings.db")
+    c = conn.cursor()
+    c.execute("""
+        CREATE TABLE IF NOT EXISTS meetings (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_name TEXT,
+            user_role TEXT,
+            school_name TEXT,
+            meeting_title TEXT,
+            meeting_date TEXT,
+            raw_transcript TEXT,
+            structured_notes TEXT
+        )
+    """)
+    conn.commit()
+    conn.close()
+
+init_meetings_db()
+
 with tab3:
-    st.header("🧠 Shule Solution Hub (Mshauri wa AI)")
-    st.caption(f"Mshauri wako binafsi kama: **{st.session_state.user_role}** • Mtaala: **{curriculum}**")
-    
-    challenge = st.text_area("Eleza Changamoto Yako Hapa:", placeholder="Andika changamoto ya masomo, uongozi, nidhamu, au usimamizi wa shule...", height=120) 
-    if st.button("🔍 Chambua na Nipe Suluhisho", use_container_width=True):
-        if challenge.strip() == "":
-            st.warning("⚠️ Tafadhali andika changamoto yako kwanza.")
+    st.header("🧠 Shule Solution Hub & 🎙️ AI Voice Secretary")
+    st.caption(f"Shule: **{school_name}** • Mtumiaji: **{st.session_state.user_name}** ({st.session_state.user_role})")
+
+    hub_mode = st.radio(
+        "Chagua Huduma:",
+        [
+            "🎙️ AI Voice & Meeting Assistant (Sauti, Vikao & Minutes)",
+            "🧠 Mshauri wa Changamoto za Shule & Wanafunzi (Ongea au Andika)"
+        ],
+        horizontal=True
+    )
+
+    if "AI Voice" in hub_mode:
+        st.subheader("🎙️ Msaidizi wa Sauti na Vikao vya Shule Nzima")
+        st.info("💡 **Jinsi inavyofanya kazi:** Ongea mipango ya kikao chako cha kesho au rekodi mazungumzo ya kikao—AI itasikiliza, itapanga ajenda/majukumu ya kila mtu, na kuhifadhi kumbukumbu kwenye mfumo!")
+
+        voice_task = st.selectbox("Chagua Aina ya Kazi ya Sauti:", [
+            "📅 Maandalizi ya Kikao / Mpango wa Kazi (Pre-Meeting Voice Planner)",
+            "📝 Sikiliza Kikao & Andika Minutes + Majukumu ya Kila Mtu (Live Meeting Recorder)",
+            "📋 Ripoti ya Darasa, Somo, au Vifaa kwa Sauti (Teacher / Staff Voice Note)"
+        ])
+
+        m_title = st.text_input(
+            "Kichwa cha Kikao / Kazi:",
+            placeholder="Mfano: Kikao cha Wazazi Grade 7 (Kesho Saa 4) au Staff Meeting"
+        )
+        m_date = st.date_input("Tarehe ya Kikao:", value=datetime.date.today())
+
+        consent_ok = st.checkbox(
+            "✅ Ninathibitisha kuwa nimepata ruhusa ya washiriki kurekodi na kuchambua mazungumzo haya.",
+            value=True
+        )
+
+        audio_source = st.radio("Njia ya Kuweka Sauti:", ["🎤 Rekodi Sauti Moja kwa Moja (Mic)", "📁 Pakia Faili la Sauti (Audio File)"], horizontal=True)
+        recorded_audio = None
+        if "Rekodi" in audio_source:
+            recorded_audio = st.audio_input("Gusa kitufe chekundu kuanza kuongea, kisha gusa tena ukimaliza:")
         else:
-            with st.spinner("AI inachambua changamoto yako..."):
-                solution_prompt = f"Wewe ni mshauri mkuu wa elimu. Mtumiaji ni {st.session_state.user_role}. Mtaala: {curriculum}. Changamoto: '{challenge}'. Ngazi: {level}. Toa uchambuzi wa chanzo, hatua 3-5 za vitendo, na ushauri. Jibu kwa {language}."
-                try:
-                    response = groq_client.chat.completions.create(model=MODEL_NAME, messages=[{"role": "user", "content": solution_prompt}])
-                    result = response.choices[0].message.content
-                    st.success("✅ Suluhisho Limeandaliwa!")
-                    st.markdown(f"""
-                    <div style="background: rgba(30, 58, 138, 0.45); border: 1px solid #38BDF8; border-radius: 16px; padding: 18px; margin: 12px 0;">
-                    {result}
-                    </div>
-                    """, unsafe_allow_html=True)
-                    st.download_button("📥 Pakua Mpango (.txt)", data=result, file_name="Suluhisho_la_Changamoto.txt", mime="text/plain", use_container_width=True)
-                except Exception as e:
-                    st.error(f"Hitilafu: {e}")
+            recorded_audio = st.file_uploader("Pakia faili la sauti (.wav, .mp3, .m4a, .ogg):", type=["wav", "mp3", "m4a", "ogg"], key="voice_up")
+
+        if recorded_audio is not None:
+            st.audio(recorded_audio)
+            if st.button("✨ Sikiliza, Panga & Hifadhi Kumbukumbu", use_container_width=True, key="btn_process_voice"):
+                if not consent_ok:
+                    st.warning("⚠️ Tafadhali weka tiki kuthibitisha ruhusa ya kurekodi kwanza.")
+                elif not m_title.strip():
+                    st.warning("⚠️ Tafadhali andika Kichwa cha Kikao au Kazi kwanza.")
+                else:
+                    with st.spinner("🎧 AI inasikiliza mazungumzo yako na kupanga taarifa zote..."):
+                        try:
+                            audio_bytes = recorded_audio.getvalue()
+                            file_ext = recorded_audio.name if hasattr(recorded_audio, "name") and recorded_audio.name else "meeting_audio.wav"
+                            transcription = groq_client.audio.transcriptions.create(
+                                file=(file_ext, audio_bytes),
+                                model="whisper-large-v3-turbo",
+                                response_format="text"
+                            )
+                            transcript_text = str(transcription).strip()
+
+                            if "Maandalizi" in voice_task:
+                                organize_prompt = f"""
+                                Wewe ni Katibu Mkuu wa AI (AI Executive School Secretary) wa shule ya '{school_name}'.
+                                Mtumiaji ni '{st.session_state.user_name}' ({st.session_state.user_role}).
+                                Amesema maneno haya kuandaa kikao/mpango wa '{m_title}' cha tarehe {m_date}:
+                                "{transcript_text}"
+
+                                Panga maelezo haya vizuri na kwa mpangilio wa kitaalamu katika lugha ya {language}:
+                                1. **Kichwa na Lengo Kuu la Kikao**
+                                2. **Ajenda Zilizopangwa (Agenda Items)**
+                                3. **Mambo Muhimu ya Kuzingatia (Key Talking Points)**
+                                4. **Maandalizi Yanayohitajika Kabla ya Kikao (Pre-Meeting Checklist)**
+                                """
+                            elif "Minutes" in voice_task:
+                                organize_prompt = f"""
+                                Wewe ni Katibu Mkuu wa AI (AI Meeting Minutes Secretary) wa shule ya '{school_name}'.
+                                Umepewa ruhusa ya kusikiliza mazungumzo ya kikao cha '{m_title}' (Tarehe: {m_date}) kinachoongozwa na '{st.session_state.user_name}' ({st.session_state.user_role}).
+                                Haya ndiyo mazungumzo yaliyosikika:
+                                "{transcript_text}"
+
+                                Chambuana na upange **MINUTES RASMI ZA KIKAO** katika lugha ya {language}:
+                                1. **Muhtasari wa Kikao (Executive Summary)**
+                                2. **Mambo Muhimu Yaliyojadiliwa (Key Discussion Points)**
+                                3. **Maamuzi Yaliyofikiwa (Resolutions / Decisions Made)**
+                                4. **Mgawanyo wa Majukumu (Action Items by Person):** Taja jina la kila mtu aliyetajwa kwenye mazungumzo, kazi aliyopewa, na muda wa kukamilisha.
+                                """
+                            else:
+                                organize_prompt = f"""
+                                Wewe ni Msaidizi Mahiri wa Shule ya '{school_name}' kwa '{st.session_state.user_name}' ({st.session_state.user_role}).
+                                Sikiliza ujumbe huu wa sauti kuhusu '{m_title}' (Tarehe: {m_date}):
+                                "{transcript_text}"
+
+                                Panga taarifa hii kuwa **Ripoti / Mpango Rasmi** ulio wazi, wenye vichwa vya habari, nukta muhimu, na hatua zinazofuata katika lugha ya {language}.
+                                """
+
+                            resp = groq_client.chat.completions.create(
+                                model=MODEL_NAME,
+                                messages=[{"role": "user", "content": organize_prompt}]
+                            )
+                            organized_notes = resp.choices[0].message.content
+
+                            conn = sqlite3.connect("school_meetings.db")
+                            c = conn.cursor()
+                            c.execute(
+                                "INSERT INTO meetings (user_name, user_role, school_name, meeting_title, meeting_date, raw_transcript, structured_notes) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                                (st.session_state.user_name, st.session_state.user_role, school_name, m_title, str(m_date), transcript_text, organized_notes)
+                            )
+                            conn.commit()
+                            conn.close()
+                            st.session_state.active_meeting = {
+                                "title": m_title,
+                                "date": str(m_date),
+                                "transcript": transcript_text,
+                                "notes": organized_notes
+                            }
+                            st.success("✅ Mazungumzo yamesikilizwa, yamepangwa vizuri, na yamehifadhiwa kwenye kumbukumbu za shule!")
+                        except Exception as e:
+                            st.error(f"Hitilafu wakati wa kusikiliza sauti: {e}")
+
+        if "active_meeting" in st.session_state and st.session_state.active_meeting:
+            am = st.session_state.active_meeting
+            st.markdown(f"### 📋 {am['title']} ({am['date']})")
+            with st.expander("🗣️ Tazama Maneno Halisi Yaliyosikika (Raw Transcript)", expanded=False):
+                st.write(am["transcript"])
+            st.markdown(f"""
+            <div style="background: rgba(30, 58, 138, 0.50); border: 1px solid #38BDF8; border-radius: 16px; padding: 18px; margin: 12px 0;">
+            {am["notes"]}
+            </div>
+            """, unsafe_allow_html=True)
+            try:
+                m_pdf = tengeneza_pdf_rasmi(
+                    school_name,
+                    f"MEETING / VOICE RECORD: {am['title']}",
+                    st.session_state.user_name,
+                    st.session_state.user_role,
+                    curriculum,
+                    level,
+                    am["notes"],
+                    logo_file=school_logo
+                )
+                st.download_button(
+                    "📄 Pakua Minutes / Mpango Kama PDF Rasmi",
+                    data=m_pdf,
+                    file_name=f"{school_name.replace(' ', '_')}_{am['title'].replace(' ', '_')[:25]}.pdf",
+                    mime="application/pdf",
+                    use_container_width=True
+                )
+            except Exception:
+                st.download_button("📥 Pakua Kumbukumbu (.txt)", data=am["notes"], file_name="Meeting_Notes.txt", use_container_width=True)
+        st.divider()
+        st.subheader("📂 Kumbukumbu za Vikao & Mipango Iliyohifadhiwa (Saved Meetings)")
+        conn = sqlite3.connect("school_meetings.db")
+        c = conn.cursor()
 # -------------------------------------
 # TAB 4: PARENT & CAREER HUB
 # -------------------------------------
