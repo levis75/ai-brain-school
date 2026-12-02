@@ -1149,6 +1149,7 @@ with tab4:
                         3. **Shule / Vyuo Bora Kulingana na Uwezo Wake (Recommended Schools/Colleges by Budget):** Pendekeza taasisi 3 hadi 5 halisi zinazoendana na bajeti ya '{budget_level}' katika eneo la '{loc_text}'.
                         4. **Makadirio ya Ada (Fees Structure):** Onyesha makadirio ya ada kwa mwaka/muhula kulingana na data iliyopatikana (na kama ada kamili haikupatikana mtandaoni, eleza wazi kuwa haijawekwa wazi mtandaoni na umshauri apige simu kuthibitisha).
                         5. **Tathmini ya Ubora wa Shule/Chuo (Is the School Good or Not?):** Mweleze sifa, usajili (mfano KNEC, TVETA, CUE, au usajili wa wizara), na mambo ya kuangalia kujua kama shule ni nzuri.
+                        6. **Mawasiliano ya Shule & Hatua za Kufanya Sasa (Contacts & What to Do Next):** Toa namba za simu, barua pepe, au tovuti zilizopatikana kwenye utafutaji wa mtandaoni, na hatua 3 za vitendo za kuanza leo (pamoja na njia za kuomba ufadhili/bursary ikiwa bajeti ni ndogo).
                         """
                         response = groq_client.chat.completions.create(model=MODEL_NAME, messages=[{"role": "user", "content": career_prompt}])
                         st.session_state.last_career_advice = response.choices[0].message.content
