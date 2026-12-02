@@ -568,20 +568,69 @@ with tab1:
                         st.rerun()
                     except Exception as e:
                         st.error(f"Hitilafu imetokea wakati wa kusoma picha: {e}")
+   # =====================================
+    # 🧠 KUMBUKUMBU YA KUDUMU YA MWANAFUNZI (LONG-TERM STUDY MEMORY)
     # =====================================
-    # 💬 VITUFE VYA HARAKA & MAZUNGUMZO YA CHAT
-    # =====================================
+    def init_study_memory():
+        conn = sqlite3.connect("school_brain.db")
+        c = conn.cursor()
+        c.execute("""
+            CREATE TABLE IF NOT EXISTS study_memory (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_name TEXT,
+                last_topic TEXT,
+                last_date TEXT
+            )
+        """)
+        conn.commit()
+        conn.close()
+
+    def save_study_topic(u_name, topic_text):
+        conn = sqlite3.connect("school_brain.db")
+        c = conn.cursor()
+        c.execute("INSERT INTO study_memory (user_name, last_topic, last_date) VALUES (?, ?, ?)", (u_name, topic_text[:120], str(datetime.date.today())))
+        conn.commit()
+        conn.close()
+
+    def get_last_study_topic(u_name):
+        conn = sqlite3.connect("school_brain.db")
+        c = conn.cursor()
+        c.execute("SELECT last_topic, last_date FROM study_memory WHERE user_name = ? ORDER BY id DESC LIMIT 1", (u_name,))
+        row = c.fetchone()
+        conn.close()
+        return row
+
+    init_study_memory()
+    last_mem = get_last_study_topic(st.session_state.user_name)
+
+    # Kama mwanafunzi amerudi na bado hajaanza chat ya leo, AI inamkaribisha kwa kukumbuka somo la mwisho!
     if len(st.session_state.messages) == 0:
-        st.markdown("#### ✨ Anza kwa kubonyeza hapa au andika swali lako chini:")
-        q1, q2, q3 = st.columns(3)
-        if q1.button("📚 Nisaidie Homework", use_container_width=True):
-            st.session_state.quick_prompt = "Nisaidie kufanya homework yangu hatua kwa hatua."
-        if q2.button("📝 Maswali ya Mazoezi", use_container_width=True):
-            st.session_state.quick_prompt = f"Nipe maswali 5 ya mazoezi (Quiz) kulingana na mtaala wa {curriculum} ngazi ya {level}, kisha unipe majibu na maelezo."
-        if q3.button("💡 Nifundishe Mada Mpya", use_container_width=True):
-            st.session_state.quick_prompt = f"Nifundishe mada moja muhimu katika mtaala wa {curriculum} kwa ngazi ya {level} kwa lugha rahisi."
-    else:
-        st.info("👋 Karibu tena! Nimekumbuka mazungumzo yetu ya nyuma.")
+        if last_mem:
+            prev_topic, prev_date = last_mem
+            welcome_memory_msg = (
+                f"👋 Karibu tena, **{st.session_state.user_name}**! Nikusaidieje leo?\n\n"
+                f"📅 Mara ya mwisho ({prev_date}) tuliongelea kuhusu: **{prev_topic}**.\n"
+                f"Ningependa tufanye **review fupi** ili tukumbuke tulichosoma ndipo tuingie kwenye topic ya leo. **Uko tayari?** 😊"
+            )
+            st.session_state.messages.append({"role": "assistant", "content": welcome_memory_msg})
+        else:
+            st.markdown("#### ✨ Anza kwa kubonyeza hapa au andika swali lako chini:")
+            q1, q2, q3 = st.columns(3)
+            if q1.button("📚 Nisaidie Homework", use_container_width=True):
+                st.session_state.quick_prompt = "Nisaidie kufanya homework yangu hatua kwa hatua."
+            if q2.button("📝 Maswali ya Mazoezi", use_container_width=True):
+                st.session_state.quick_prompt = f"Nipe maswali 3 ya mazoezi kulingana na mtaala wa {curriculum} ngazi ya {level}, kisha unipe majibu na maelezo."
+            if q3.button("💡 Nifundishe Mada Mpya", use_container_width=True):
+                st.session_state.quick_prompt = f"Nifundishe mada moja muhimu katika mtaala wa {curriculum} kwa ngazi ya {level} kwa lugha rahisi."
+
+    # Kitufe cha haraka cha kuomba Homework ya maswali 3 wakati wowote
+    if len(st.session_state.messages) > 0:
+        hw_col1, hw_col2 = st.columns(2)
+        if hw_col1.button("📝 Nipe Maswali 3 ya Homework Sasa", use_container_width=True):
+            st.session_state.quick_prompt = "Nimemaliza kusoma sehemu hii. Nipe maswali 3 ya homework nijaribu, kisha unisahihishie nikijibu!"
+        if hw_col2.button("🔄 Sijaelewa — Nipe Mfano Rahisi", use_container_width=True):
+            st.session_state.quick_prompt = "Sijaelewa vizuri sehemu hii. Tafadhali nirudie kwa kunipa mfano mwingine rahisi wa maisha ya kawaida mpaka nielewe!"
+
     # Onyesha historia ya mazungumzo
     for idx, msg in enumerate(st.session_state.messages):
         if isinstance(msg["content"], str):
@@ -598,24 +647,39 @@ with tab1:
                             st.audio(fp.getvalue(), format="audio/mp3")
                         except Exception:
                             st.warning("Sauti haikupatikana kwa jibu hili.")
+
     # Pokea swali kutoka kwa mtumiaji au kitufe cha haraka
-    user_input = st.chat_input("Andika swali lako au changamoto yako hapa...")
+    user_input = st.chat_input("Andika jibu lako, somo la leo, au swali hapa...")
     if "quick_prompt" in st.session_state and st.session_state.quick_prompt:
         user_input = st.session_state.quick_prompt
         st.session_state.quick_prompt = None
 
     if user_input:
         st.session_state.messages.append({"role": "user", "content": user_input})
+        # Hifadhi mada anayosoma kwenye kumbukumbu ya kudumu ikiwa anaanzisha mada mpya
+        if len(user_input.split()) >= 2 and "ndio" not in user_input.lower() and "yes" not in user_input.lower():
+            save_study_topic(st.session_state.user_name, user_input)
+
         with st.chat_message("user"):
             st.markdown(user_input)
+
         with st.chat_message("assistant"):
-            with st.spinner("Inafikiria..."):
+            with st.spinner("Mwalimu wa AI anafikiria..."):
                 try:
-                    system_prompt = pata_system_prompt(st.session_state.user_role, level, language, teaching_style, curriculum)
+                    prev_context = f"Mada ya mwisho aliyosoma mwanafunzi huyu ({st.session_state.user_name}) ilikuwa: '{last_mem[0]}' tarehe {last_mem[1]}." if last_mem else ""
+                    adaptive_tutor_rules = f"""
+                    {prev_context}
+                    MFUMO WAKO WA KUFUNDISHA (ADAPTIVE TUTOR LOOP):
+                    1. **Review Kwanza:** Kama mwanafunzi amekubali kufanya review ya mada iliyopita ('{last_mem[0] if last_mem else ""}'), muulize maswali 2 mafupi ya kukumbuka mada hiyo kwanza, msahihishe akijibu, ndipo uanze topic ya leo.
+                    2. **Kufundisha Topic ya Leo & Kurudia kwa Mifano:** Fundisha hatua kwa hatua kulingana na muda na kasi ya mwanafunzi. Akisema hajaelewa, USIENDELEE mbele—rudia sehemu hiyo kwa kumpa mfano mpya na rahisi mpaka aelewe.
+                    3. **Homework ya Maswali 3 & Usahihishaji:** Akimaliza sehemu ya somo au akiomba homework, mpe **maswali 3 pekee** ya kujaribu, subiri ajibu, kisha umsahihishe kila swali kwa upole na umweleze kwa nini alipatia au alikosea!
+                    """
+                    system_prompt = pata_system_prompt(st.session_state.user_role, level, language, teaching_style, curriculum) + "\n" + adaptive_tutor_rules
                     api_messages = [{"role": "system", "content": system_prompt}]
-                    for m in st.session_state.messages[-10:]:
+                    for m in st.session_state.messages[-12:]:
                         if isinstance(m["content"], str):
                             api_messages.append({"role": m["role"], "content": m["content"]})
+
                     response = groq_client.chat.completions.create(
                         model=MODEL_NAME,
                         messages=api_messages,
@@ -625,9 +689,10 @@ with tab1:
                     reply = response.choices[0].message.content
                     st.markdown(reply)
                     st.session_state.messages.append({"role": "assistant", "content": reply})
+                        st.balloons()
                     st.rerun()
                 except Exception as e:
-                    st.error(f"Groq API Error: {e}") 
+                    st.error(f"Groq API Error: {e}")
 # -------------------------------------
 # TAB 2: AI AUTOMATION, PRACTICALS & VIDEO LAB
 # -------------------------------------
