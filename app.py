@@ -984,11 +984,11 @@ with tab3:
         st.subheader("📂 Kumbukumbu za Vikao & Mipango Iliyohifadhiwa (Saved Meetings)")
         conn = sqlite3.connect("school_meetings.db")
         c = conn.cursor()
-# -------------------------------------
-# TAB 4: PARENT & VOICE CAREER HUB
+        # -------------------------------------
+# TAB 4: PARENT & SMART CAREER/SCHOOL ADVISOR HUB
 # -------------------------------------
 with tab4:
-    st.header("👨‍👩‍👧 Parent & 🎙️ AI Voice Career Hub")
+    st.header("👨‍👩‍👧 Parent & 🎓 Smart Career & School Advisor")
     st.caption(f"Shule: **{school_name}** • Mtaala: **{curriculum}** • Ngazi: **{level}**")
     col_pc1, col_pc2 = st.columns(2)
     
@@ -1069,8 +1069,8 @@ with tab4:
                 st.download_button("📥 Pakua Ripoti (.txt)", data=pr["text"], file_name=f"Ripoti_{pr['student']}.txt", use_container_width=True)
                 
     with col_pc2:
-        st.subheader("🎓 Ushauri wa Taaluma (Career Guidance — Ongea au Andika)")
-        st.caption("Ongea au andika masomo unayopenda, vipaji vyako, na ndoto zako—AI itakusikiliza na kukueleza kazi zinazokufaa na kwa nini!")
+        st.subheader("🎓 Ushauri wa Taaluma, Shule, Ada & Mawasiliano")
+        st.caption("Ongea au andika vipaji vyako, bajeti ya familia, na eneo—AI itakupa kazi bora, alama zinazohitajika, shule/vyuo bora, ada zake, na mawasiliano!")
 
         car_audio = st.audio_input("🎤 Bonyeza hapa uongee kuhusu unachopenda na ndoto zako:", key="career_mic")
         spoken_career = ""
@@ -1088,61 +1088,67 @@ with tab4:
                 st.warning(f"Sauti haikusomeka: {e}")
 
         interests = st.text_area(
-            "Au andika / hariri unachopenda na vipaji vyako:", 
+            "Unachopenda, Vipaji, au Masomo Unayofanya Vizuri:", 
             value=spoken_career,
-            placeholder="Mfano: Napenda kompyuta, hesabu, kusaidia wagonjwa, kujenga vitu, au kuchora...",
-            height=110
+            placeholder="Mfano: Napenda kompyuta, hesabu, umeme, au kutibu wagonjwa...",
+            height=95
         )
-        if st.button("🌟 Sikiliza & Nipe Ushauri wa Taaluma", use_container_width=True):
+
+        student_location = st.text_input(
+            "📍 Nchi / Mji / Kaunti Unayoishi:",
+            placeholder="Mfano: Nairobi Kenya, Nakuru, Kampala, Lagos, au Dar es Salaam"
+        )
+
+        budget_level = st.selectbox(
+            "💰 Uwezo wa Kifedha / Bajeti ya Ada (Family Background):",
+            [
+                "Serikali / Ada Nafuu (Public School / Government TVET / University + HELB)",
+                "Ufadhili wa Masomo (Scholarships / Bursaries / Wings to Fly / Elimu)",
+                "Ada ya Kati (Affordable Private School / College)",
+                "Shule / Vyuo vya Kimataifa (High-End / International Institutions)"
+            ]
+        )
+
+        if st.button("🌟 Tafuta Taaluma, Alama, Shule & Ada Kwenye Google", use_container_width=True):
             if interests.strip():
-                with st.spinner("AI inachambua vipaji vyako na kupanga njia yako ya mafanikio..."):
+                with st.spinner("🔍 AI inatafuta shule bora, ada, namba za mawasiliano na alama kwenye Google..."):
                     try:
+                        # 1. Tafuta taarifa halisi za shule/vyuo, ada, na mawasiliano kwenye Google/Web
+                        loc_text = student_location.strip() if student_location.strip() else curriculum
+                        web_context = ""
+                        search_links = []
+                        try:
+                            with DDGS() as ddgs:
+                                q1 = f"best schools colleges universities for {interests} in {loc_text} fees structure contact phone"
+                                q2 = f"{loc_text} {interests} school college reviews accreditation admission requirements"
+                                res1 = list(ddgs.text(q1, max_results=4))
+                                res2 = list(ddgs.text(q2, max_results=3))
+                                for r in res1 + res2:
+                                    title = r.get("title", "")
+                                    snippet = r.get("body", "")
+                                    href = r.get("href", "")
+                                    web_context += f"- {title}: {snippet} (Link: {href})\n"
+                                    if href and title:
+                                        search_links.append((title, href))
+                        except Exception:
+                            web_context = "Live web search results were limited; rely on verified official educational knowledge and clearly guide the user on how to contact the institutions directly."
+
                         career_prompt = f"""
-                        Wewe ni Mshauri Mkuu wa Taaluma (Senior Career & Academic Counselor) katika '{school_name}'.
+                        Wewe ni Mshauri Mkuu wa Taaluma, Udahili (Admissions), na Elimu katika '{school_name}'.
                         Mwanafunzi yupo ngazi ya '{level}' chini ya mtaala wa '{curriculum}'.
-                        Amesema anapenda / ana vipaji hivi: '{interests}'.
+                        Anapenda / ana vipaji hivi: '{interests}'.
+                        Eneo analoishi: '{loc_text}'.
+                        Uwezo wa kifedha wa familia (Background): '{budget_level}'.
 
-                        Mpe ushauri wa kina, wenye kutia moyo, na ulio wazi katika lugha ya {language}:
-                        1. **Njia Bora ya Mtaala (Recommended Pathway):** Mfano kwa Kenya CBC (STEM, Social Sciences, Arts & Sports Science, au TVET/CDACC) au mtaala husika.
-                        2. **Taaluma 3 Bora Zinazomfaa Zaidi (Top 3 Recommended Careers):** Kwa kila taaluma, eleza **KWA NINI** inamfaa kulingana na aliyosema na fursa zake za baadaye.
-                        3. **Masomo Muhimu ya Kuzingatia Sasa Hivi (Key Subjects to Focus On):** Orodhesha masomo anayopaswa kuyatia mkazo darasani.
-                        4. **Hatua 3 za Kuanza Leo (Actionable Next Steps):** Mpe hatua rahisi anazoweza kuanza kufanya sasa hivi akiwa shuleni.
-                        """
-                        response = groq_client.chat.completions.create(model=MODEL_NAME, messages=[{"role": "user", "content": career_prompt}])
-                        st.session_state.last_career_advice = response.choices[0].message.content
-                    except Exception as e:
-                        st.error(f"Hitilafu: {e}")
-            else:
-                st.warning("⚠️ Tafadhali ongea au andika unachopenda kwanza.")
+                        Matokeo ya utafutaji wa mtandaoni (Google/Web Search Data):
+                        {web_context}
 
-        if "last_career_advice" in st.session_state and st.session_state.last_career_advice:
-            ca_text = st.session_state.last_career_advice
-            st.success("✅ Ushauri wa Taaluma Umekamilika!")
-            st.markdown(f"""
-            <div style="background: rgba(30, 58, 138, 0.45); border: 1px solid #38BDF8; border-radius: 14px; padding: 14px; margin: 10px 0;">
-            {ca_text}
-            </div>
-            """, unsafe_allow_html=True)
-            try:
-                ca_pdf = tengeneza_pdf_rasmi(
-                    school_name,
-                    "PERSONALIZED CAREER GUIDANCE REPORT",
-                    st.session_state.user_name,
-                    st.session_state.user_role,
-                    curriculum,
-                    level,
-                    ca_text,
-                    logo_file=school_logo
-                )
-                st.download_button(
-                    "📄 Pakua Ushauri wa Taaluma (PDF)",
-                    data=ca_pdf,
-                    file_name=f"Career_Guidance_{st.session_state.user_name.replace(' ', '_')}.pdf",
-                    mime="application/pdf",
-                    use_container_width=True
-                )
-            except Exception:
-                st.download_button("📥 Pakua Ushauri (.txt)", data=ca_text, file_name="Career_Guidance.txt", use_container_width=True)
+                        Mpe mwongozo kamili, wa kweli, na ulio wazi katika lugha ya {language} ukiwa na sehemu hizi 6:
+                        1. **Taaluma 3 Bora Zinazomfaa & Kwa Nini (Recommended Careers & Why):** Eleza taaluma zinazomfaa kulingana na vipaji vyake na njia ya mtaala (Pathway).
+                        2. **Alama / Daraja Analopaswa Kupata (Required Grades & Cutoff Points):** Taja alama kamili za kufaulu (mfano KCSE grade, points, au IGCSE/TVET requirements) ili kujiunga na taaluma hizo.
+                        3. **Shule / Vyuo Bora Kulingana na Uwezo Wake (Recommended Schools/Colleges by Budget):** Pendekeza taasisi 3 hadi 5 halisi zinazoendana na bajeti ya '{budget_level}' katika eneo la '{loc_text}'.
+                        4. **Makadirio ya Ada (Fees Structure):** Onyesha makadirio ya ada kwa mwaka/muhula kulingana na data iliyopatikana (na kama ada kamili haikupatikana mtandaoni, eleza wazi kuwa haijawekwa wazi mtandaoni na umshauri apige simu kuthibitisha).
+                        5. **Tathmini ya Ubora wa Shule/Chuo (Is the School Good or Not?):** Mweleze sifa, usajili (mfano KNEC, TVETA, CUE, au usajili wa wizara), na mambo ya kuangalia kujua kama shule ni nzuri.
 # -------------------------------------
 # TAB 5: GLOBAL GRADING, PARENTS PORTAL & CSV/PDF ANALYSIS
 # -------------------------------------
