@@ -689,7 +689,7 @@ with tab1:
                     reply = response.choices[0].message.content
                     st.markdown(reply)
                     st.session_state.messages.append({"role": "assistant", "content": reply})
-                        st.balloons()
+                    st.balloons()
                     st.rerun()
                 except Exception as e:
                     st.error(f"Groq API Error: {e}")
