@@ -1149,6 +1149,49 @@ with tab4:
                         3. **Shule / Vyuo Bora Kulingana na Uwezo Wake (Recommended Schools/Colleges by Budget):** Pendekeza taasisi 3 hadi 5 halisi zinazoendana na bajeti ya '{budget_level}' katika eneo la '{loc_text}'.
                         4. **Makadirio ya Ada (Fees Structure):** Onyesha makadirio ya ada kwa mwaka/muhula kulingana na data iliyopatikana (na kama ada kamili haikupatikana mtandaoni, eleza wazi kuwa haijawekwa wazi mtandaoni na umshauri apige simu kuthibitisha).
                         5. **Tathmini ya Ubora wa Shule/Chuo (Is the School Good or Not?):** Mweleze sifa, usajili (mfano KNEC, TVETA, CUE, au usajili wa wizara), na mambo ya kuangalia kujua kama shule ni nzuri.
+                        """
+                        response = groq_client.chat.completions.create(model=MODEL_NAME, messages=[{"role": "user", "content": career_prompt}])
+                        st.session_state.last_career_advice = response.choices[0].message.content
+                        st.session_state.last_career_links = search_links[:5]
+                    except Exception as e:
+                        st.error(f"Hitilafu: {e}")
+            else:
+                st.warning("⚠️ Tafadhali ongea au andika unachopenda kwanza.")
+
+        if "last_career_advice" in st.session_state and st.session_state.last_career_advice:
+            ca_text = st.session_state.last_career_advice
+            st.success("✅ Ushauri wa Taaluma, Shule & Ada Umekamilika!")
+            st.markdown(f"""
+            <div style="background: rgba(30, 58, 138, 0.45); border: 1px solid #38BDF8; border-radius: 14px; padding: 14px; margin: 10px 0;">
+            {ca_text}
+            </div>
+            """, unsafe_allow_html=True)
+
+            if "last_career_links" in st.session_state and st.session_state.last_career_links:
+                with st.expander("🌐 Vyanzo & Tovuti za Shule/Vyuo Kwenye Google", expanded=True):
+                    for l_title, l_url in st.session_state.last_career_links:
+                        st.markdown(f"🔗 **[{l_title}]({l_url})**")
+
+            try:
+                ca_pdf = tengeneza_pdf_rasmi(
+                    school_name,
+                    "CAREER, SCHOOL SELECTION & FEES GUIDANCE REPORT",
+                    st.session_state.user_name,
+                    st.session_state.user_role,
+                    curriculum,
+                    level,
+                    ca_text,
+                    logo_file=school_logo
+                )
+                st.download_button(
+                    "📄 Pakua Ripoti ya Taaluma & Shule (PDF)",
+                    data=ca_pdf,
+                    file_name=f"Career_Schools_{st.session_state.user_name.replace(' ', '_')}.pdf",
+                    mime="application/pdf",
+                    use_container_width=True
+                )
+            except Exception:
+                st.download_button("📥 Pakua Ushauri (.txt)", data=ca_text, file_name="Career_Guidance.txt", use_container_width=True)
 # -------------------------------------
 # TAB 5: GLOBAL GRADING, PARENTS PORTAL & CSV/PDF ANALYSIS
 # -------------------------------------
