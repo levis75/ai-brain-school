@@ -1609,7 +1609,6 @@ with tab5:
                 import pandas as pd
                 total_students = len({r[1].lower() for r in fee_records})
                 total_expected = sum(r[3] for r in fee_records)
-                            total_expected = sum(r[3] for r in fee_records)
                 total_collected = sum(r[4] for r in fee_records)
                 total_balance = sum(r[5] for r in fee_records)
 
