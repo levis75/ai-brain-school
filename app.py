@@ -1258,200 +1258,176 @@ with tab4:
                 )
             except Exception:
                 st.download_button("📥 Pakua Ushauri (.txt)", data=ca_text, file_name="Career_Guidance.txt", use_container_width=True)
+                # -------------------------------------
+# TAB 5: SMART EXAM MARKING, MERIT LIST (#1 - LAST) & CAT TRACKER
 # -------------------------------------
-# TAB 5: GLOBAL GRADING, PARENTS PORTAL & CSV/PDF ANALYSIS
-# -------------------------------------
-def pata_daraja_la_kimataifa(pct, curr):
-    if "Kenya" in curr or "Rwanda" in curr:
-        if pct >= 80: return "EE (Exceeding Expectations)"
-        elif pct >= 60: return "ME (Meeting Expectations)"
-        elif pct >= 40: return "AE (Approaching Expectations)"
-        else: return "BE (Below Expectations)"
+def init_exam_records_db():
+    conn = sqlite3.connect("school_brain.db")
+    c = conn.cursor()
+    c.execute("""
+        CREATE TABLE IF NOT EXISTS exam_records (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            teacher_name TEXT,
+            school_name TEXT,
+            curriculum TEXT,
+            level TEXT,
+            exam_term TEXT,
+            student_name TEXT,
+            subject TEXT,
+            score REAL,
+            total REAL,
+            percentage REAL,
+            grade_label TEXT,
+            date_added TEXT
+        )
+    """)
+    conn.commit()
+    conn.close()
+
+init_exam_records_db()
+
+def pata_daraja_kamili(pct, curr):
+    if "Kenya" in curr:
+        # Kama ni Sekondari (Grade 10-12 / KCSE) tumia A mpaka E; kama ni CBC Primary/JSS tumia EE, ME, AE, BE
+        if pct >= 80: return "A (80-100%) / EE"
+        elif pct >= 75: return "A- (75-79%) / EE"
+        elif pct >= 70: return "B+ (70-74%) / ME"
+        elif pct >= 65: return "B (65-69%) / ME"
+        elif pct >= 60: return "B- (60-64%) / ME"
+        elif pct >= 55: return "C+ (55-59%) / AE"
+        elif pct >= 50: return "C (50-54%) / AE"
+        elif pct >= 45: return "C- (45-49%) / AE"
+        elif pct >= 40: return "D+ (40-44%) / AE"
+        elif pct >= 35: return "D (35-39%) / BE"
+        elif pct >= 30: return "D- (30-34%) / BE"
+        else: return "E (Below 30%) / BE"
     elif "UK" in curr or "IGCSE" in curr:
-        if pct >= 90: return "Grade A* (Distinction)"
+        if pct >= 90: return "Grade A*"
         elif pct >= 80: return "Grade A"
         elif pct >= 70: return "Grade B"
         elif pct >= 60: return "Grade C"
         elif pct >= 50: return "Grade D"
         elif pct >= 40: return "Grade E"
-        else: return "Grade U (Ungraded)"
+        else: return "Grade U"
     elif "Nigeria" in curr:
-        if pct >= 75: return "A1 (Excellent)"
-        elif pct >= 70: return "B2 (Very Good)"
-        elif pct >= 65: return "B3 (Good)"
-        elif pct >= 60: return "C4 (Credit)"
-        elif pct >= 55: return "C5 (Credit)"
-        elif pct >= 50: return "C6 (Credit)"
-        elif pct >= 45: return "D7 (Pass)"
-        elif pct >= 40: return "E8 (Pass)"
-        else: return "F9 (Fail)"
+        if pct >= 75: return "A1"
+        elif pct >= 70: return "B2"
+        elif pct >= 65: return "B3"
+        elif pct >= 60: return "C4"
+        elif pct >= 55: return "C5"
+        elif pct >= 50: return "C6"
+        elif pct >= 45: return "D7"
+        elif pct >= 40: return "E8"
+        else: return "F9"
     elif "US" in curr or "China" in curr:
-        if pct >= 90: return "A (GPA 4.0)"
-        elif pct >= 80: return "B (GPA 3.0)"
-        elif pct >= 70: return "C (GPA 2.0)"
-        elif pct >= 60: return "D (GPA 1.0)"
-        else: return "F (GPA 0.0)"
+        if pct >= 90: return "A (4.0)"
+        elif pct >= 80: return "B (3.0)"
+        elif pct >= 70: return "C (2.0)"
+        elif pct >= 60: return "D (1.0)"
+        else: return "F (0.0)"
     else:
-        if pct >= 75: return "Grade A (Excellent)"
-        elif pct >= 65: return "Grade B (Very Good)"
-        elif pct >= 50: return "Grade C (Good)"
-        elif pct >= 35: return "Grade D (Satisfactory)"
-        else: return "Grade F (Needs Improvement)"
+        if pct >= 75: return "Grade A"
+        elif pct >= 65: return "Grade B"
+        elif pct >= 50: return "Grade C"
+        elif pct >= 35: return "Grade D"
+        else: return "Grade F"
 
 with tab5:
-    st.header("📊 Global Grading System, Excel Export & Parents Portal")
+    st.header("📊 Smart Exam Grader, Merit List (#1 - Last) & CAT Tracker")
     st.caption(f"Shule: **{school_name}** • Mtaala: **{curriculum}** • Ngazi: **{level}**")
 
-    # 1. SEHEMU YA WAZAZI (PARENTS RESULT VIEWER)
+    # 1. SEHEMU YA WAZAZI (PARENTS RESULT & PROGRESS VIEWER)
     if "Mzazi" in st.session_state.user_role:
-        st.subheader("👨‍👩‍👧 Tazama Matokeo & Ushauri wa Mtoto Wako")
-        st.info("Weka jina la mtoto wako hapa chini kuona alama zake zilizohifadhiwa na mpango wa AI wa kumsaidia nyumbani.")
-        search_child = st.text_input("Jina Kamili la Mtoto Wako:", placeholder="Mfano: Brian Otieno", key="parent_child_search")
+        st.subheader("👨‍👩‍👧 Tazama Matokeo & Maendeleo ya Mtoto Wako")
+        search_child = st.text_input("Jina Kamili la Mtoto Wako:", placeholder="Mfano: Levis Wafula", key="parent_child_search")
         if search_child.strip():
             conn = sqlite3.connect("school_brain.db")
             c = conn.cursor()
-            c.execute("SELECT student_name, subject, score, total, date_added FROM grades WHERE LOWER(student_name) LIKE ? ORDER BY id DESC", (f"%{search_child.strip().lower()}%",))
-            child_grades = c.fetchall()
+            c.execute("SELECT exam_term, student_name, subject, score, total, percentage, grade_label, date_added FROM exam_records WHERE LOWER(student_name) LIKE ? ORDER BY id DESC", (f"%{search_child.strip().lower()}%",))
+            c_rows = c.fetchall()
             conn.close()
-
-            if child_grades:
-                for s_name, subj, sc, tot, dt in child_grades:
-                    pct = round((sc / tot) * 100, 1)
-                    grade_label = pata_daraja_la_kimataifa(pct, curriculum)
+            if c_rows:
+                for term, s_name, subj, sc, tot, pct, grd, dt in c_rows:
                     st.markdown(f"""
-                    <div style="background: rgba(15, 35, 70, 0.75); border-left: 4px solid #38BDF8; padding: 12px 15px; border-radius: 10px; margin-bottom: 8px;">
-                        <b>👤 {s_name}</b> • {subj} — Alama: <b>{sc}/{tot} ({pct}%)</b> • <i>{grade_label}</i> <span style="float:right; color:#93C5FD; font-size:0.85rem;">{dt}</span>
+                    <div style="background: rgba(15, 35, 70, 0.75); border-left: 4px solid #38BDF8; padding: 10px 15px; border-radius: 10px; margin-bottom: 8px;">
+                        <b>[{term}] 👤 {s_name}</b> • {subj} — Alama: <b>{sc}/{tot} ({pct}%)</b> • Daraja: <b>{grd}</b> <span style="float:right; color:#93C5FD; font-size:0.85rem;">{dt}</span>
                     </div>
                     """, unsafe_allow_html=True)
-
-                if st.button("🧠 Pata Ushauri wa AI Kwa Ajili ya Mtoto Wangu", use_container_width=True):
-                    summary = "".join([f"- {subj}: {sc}/{tot} ({round((sc/tot)*100, 1)}% - {pata_daraja_la_kimataifa(round((sc/tot)*100, 1), curriculum)})\n" for _, subj, sc, tot, _ in child_grades])
-                    with st.spinner("AI inaandaa mwongozo wa mzazi..."):
-                        p_prompt = f"Wewe ni mshauri wa elimu katika '{school_name}' ({curriculum}). Mzazi anaangalia matokeo ya mtoto wake '{search_child}':\n{summary}\nMpe mzazi maelezo rahisi ya maendeleo ya mtoto na hatua 3 za kumsaidia nyumbani. Jibu kwa {language}."
-                        resp = groq_client.chat.completions.create(model=MODEL_NAME, messages=[{"role": "user", "content": p_prompt}])
-                        st.markdown(resp.choices[0].message.content)
             else:
-                st.warning("ℹ️ Hakuna matokeo yaliyopatikana kwa jina hilo bado. Hakikisha umeandika jina kama lilivyoandikwa shuleni.")
+                st.warning("ℹ️ Hakuna matokeo yaliyopatikana kwa jina hilo bado.")
 
-    # 2. SEHEMU YA WALIMU NA WAKUU WA SHULE (GLOBAL GRADING, CSV EXPORT & REMEDIAL PDF)
+    # 2. SEHEMU YA WALIMU & WAKUU WA SHULE
     elif st.session_state.user_role in ["Mwalimu (Teacher)", "Mkuu wa Shule (Principal)"]:
-        col_g1, col_g2 = st.columns(2)
-        with col_g1:
-            g_student_name = st.text_input("Jina la Mwanafunzi:", placeholder="Mfano: Brian Otieno", key="grading_student_input")
-            subject_input = st.text_input("Somo / Subject:", placeholder="Mfano: Mathematics / Integrated Science")
-        with col_g2:
-            score_input = st.number_input("Alama Alizopata:", min_value=0.0, max_value=100.0, step=1.0)
-            total_input = st.number_input("Jumla ya Alama:", min_value=1.0, max_value=100.0, value=20.0, step=1.0)
-            
-        if st.button("💾 Hifadhi Alama", use_container_width=True):
-            if g_student_name.strip() and subject_input.strip():
-                save_grade(g_student_name, subject_input, score_input, total_input, st.session_state.user_name)
-                st.success(f"✅ Alama za {g_student_name} zimehifadhiwa!")
-            else:
-                st.error("⚠️ Tafadhali jaza jina la mwanafunzi na somo.")
-                
-        st.divider()
-        st.subheader(f"📋 Historia ya Alama ({curriculum})")
-        past_grades = get_grades(st.session_state.user_name)
-        if past_grades:
-            import csv
-            csv_buffer = io.StringIO()
-            writer = csv.writer(csv_buffer)
-            writer.writerow(["School", "Curriculum", "Level", "Student Name", "Subject", "Score", "Total", "Percentage (%)", "Official Grade", "Date"])
+        mode_g = st.radio(
+            "Chagua Hatua:",
+            [
+                "📝 Sahihisha Mtihani (Kwa Picha) & Ingiza Alama",
+                "🏆 Orodha ya Ubora (#1 - Mwisho) & Ufuatiliaji wa CAT 1 vs CAT 2"
+            ],
+            horizontal=True
+        )
 
-            for s_name, subj, sc, tot, dt in past_grades:
-                pct = round((sc / tot) * 100, 1)
-                grade_label = pata_daraja_la_kimataifa(pct, curriculum)
-                writer.writerow([school_name, curriculum, level, s_name, subj, sc, tot, pct, grade_label, dt])
+        if "Sahihisha" in mode_g:
+            st.subheader("📝 Sahihisha Karatasi ya Mtihani au Ingiza Alama")
+            c1, c2 = st.columns(2)
+            with c1:
+                g_student_name = st.text_input("Jina la Mwanafunzi:", placeholder="Mfano: Levis Wafula / James Kamau", key="ex_stu_name")
+                exam_term = st.selectbox("Mtihani / Muhula:", ["CAT 1", "CAT 2", "CAT 3", "Mid-Term Exam", "End-Term Exam"])
+                subject_input = st.text_input("Somo / Subject:", placeholder="Mfano: Kiswahili, Mathematics, English...")
+            with c2:
+                total_input = st.number_input("Jumla ya Alama za Mtihani (Total Marks):", min_value=1.0, max_value=500.0, value=100.0, step=1.0)
+                score_input = st.number_input("Alama Alizopata (au acha 0 kama AI itasahihisha picha):", min_value=0.0, max_value=500.0, value=0.0, step=1.0)
 
-                st.markdown(f"""
-                <div style="background: rgba(15, 35, 70, 0.7); border-left: 4px solid #38BDF8; padding: 10px 15px; border-radius: 10px; margin-bottom: 8px;">
-                    <b>👤 {s_name}</b> • {subj} — Alama: <b>{sc}/{tot} ({pct}%)</b> • <i>{grade_label}</i> <span style="float:right; color:#93C5FD; font-size:0.85rem;">{dt}</span>
-                </div>
-                """, unsafe_allow_html=True)
+            # USAHIHISHAJI WA KARATASI YA MTIHANI KWA PICHA (AI EXAM PAPER AUTO-MARKER)
+            with st.expander("📸 Sahihisha Karatasi ya Mtihani wa Mwanafunzi Kwa Picha (AI Auto-Mark)", expanded=False):
+                st.caption("Piga picha au pakia karatasi ya majibu ya mwanafunzi—AI itasahihisha kila swali na kukupa alama kamili kati ya jumla!")
+                ex_img_mode = st.radio("Weka Picha:", ["📁 Chagua Picha (Gallery)", "📷 Piga Picha (Camera)"], horizontal=True, key="ex_img_m")
+                ex_pic = st.file_uploader("Pakia karatasi ya mtihani:", type=["jpg", "jpeg", "png"], key="ex_up") if "Gallery" in ex_img_mode else st.camera_input("Piga picha mtihani:", key="ex_cam")
 
-            # KITUFE CHA KUPAKUA EXCEL / CSV YA DARASA ZIMA
-            st.download_button(
-                "📊 Pakua Jedwali la Alama Kama Excel / CSV (Global Gradebook)",
-                data=csv_buffer.getvalue(),
-                file_name=f"{school_name.replace(' ', '_')}_Gradebook.csv",
-                mime="text/csv",
-                use_container_width=True
-            )
-        else:
-            st.info("ℹ️ Bado hujaweka alama yoyote.")
-            
-        st.divider()
-        st.subheader("🧠 AI Remedial Analysis & Official Report Card")
-        if past_grades:
-            student_names_only = list({s_name for s_name, _, _, _, _ in past_grades})
-            selected_student = st.selectbox("Chagua Mwanafunzi:", student_names_only)
-            
-            if st.button("🚀 Chambua Alama & Tengeneza Remedial Plan", use_container_width=True):
-                grades_summary = "".join([f"- {subj}: {sc}/{tot} ({round((sc/tot)*100, 1)}% - {pata_daraja_la_kimataifa(round((sc/tot)*100, 1), curriculum)})\n" for s_name, subj, sc, tot, _ in past_grades if s_name == selected_student])
-                with st.spinner("AI inachambua alama na kuandaa mpango wa kumsaidia mwanafunzi..."):
-                    analysis_prompt = f"""
-                    Wewe ni Mwalimu Mkuu / Mtaalamu wa Tathmini katika shule ya '{school_name}' ({curriculum}, ngazi ya {level}).
-                    Mwanafunzi: {selected_student}.
-                    Matokeo yake:
-                    {grades_summary}
-                    Andaa **Ripoti Kamili ya Tathmini na Mpango wa Kumsaidia (Remedial Learning Plan)** katika lugha ya {language}:
-                    1. **Muhtasari wa Matokeo (Performance Summary)**
-                    2. **Masomo Aliyofanya Vizuri (Strengths)**
-                    3. **Masomo Yanayohitaji Msaada wa Ziada (Areas for Improvement)**
-                    4. **Hatua za Kumsaidia Darasani na Nyumbani (Actionable Remedial Plan)**
-                    """
-                    try:
-                        response = groq_client.chat.completions.create(model=MODEL_NAME, messages=[{"role": "user", "content": analysis_prompt}])
-                        st.session_state.last_remedial_doc = {
-                            "student": selected_student,
-                            "grades": grades_summary,
-                            "text": response.choices[0].message.content
-                        }
-                    except Exception as e:
-                        st.error(f"Hitilafu: {e}")
+                if ex_pic is not None:
+                    st.image(ex_pic, width=260)
+                    if st.button("🔍 Sahihisha Mtihani Huu & Kokotoa Alama", use_container_width=True):
+                        with st.spinner("Mwalimu wa AI anasahihisha karatasi ya mtihani..."):
+                            try:
+                                import re
+                                b64_ex = base64.b64encode(ex_pic.getvalue()).decode("utf-8")
+                                m_type = ex_pic.type if hasattr(ex_pic, "type") and ex_pic.type else "image/jpeg"
+                                mark_prompt = f"""
+                                You are an official examiner for {curriculum} ({level}).
+                                Mark this student's exam paper ({subject_input}, {exam_term}) out of a total of {total_input} marks.
+                                1. Check every question answered by the student: mark ✅ for correct and ❌ for incorrect, showing the correct answer where missed.
+                                2. Calculate the exact total marks scored out of {total_input}.
+                                3. At the very end of your response, write clearly on its own line: FINAL_SCORE: [number]/{total_input}
+                                Reply in {language}.
+                                """
+                                v_res = groq_client.chat.completions.create(
+                                    model="qwen/qwen3.8-27b",
+                                    messages=[{"role": "user", "content": [{"type": "text", "text": mark_prompt}, {"type": "image_url", "image_url": {"url": f"data:{m_type};base64,{b64_ex}"}}]}],
+                                    temperature=0.2,
+                                    max_tokens=2048
+                                )
+                                mark_out = re.sub(r"<think>.*?</think>", "", v_res.choices[0].message.content, flags=re.DOTALL).strip()
+                                st.markdown(mark_out)
+                                match = re.search(r"FINAL_SCORE:\s*([0-9.]+)", mark_out)
+                                if match:
+                                    st.success(f"🎯 AI imekokotoa alama: **{match.group(1)} / {total_input}**. Weka namba hiyo kwenye kisanduku cha 'Alama Alizopata' hapo juu kisha ubonyeze **Hifadhi Alama**!")
+                            except Exception as e:
+                                st.error(f"Hitilafu wakati wa kusahihisha: {e}")
 
-            if "last_remedial_doc" in st.session_state and st.session_state.last_remedial_doc:
-                rd = st.session_state.last_remedial_doc
-                st.success("✅ Uchambuzi & Ripoti Imekamilika!")
-                st.markdown(f"""
-                <div style="background: rgba(30, 58, 138, 0.45); border: 1px solid #38BDF8; border-radius: 16px; padding: 18px; margin: 12px 0;">
-                {rd["text"]}
-                </div>
-                """, unsafe_allow_html=True)
-
-                full_report_body = f"STUDENT SCORES:\n{rd['grades']}\n\nAI REMEDIAL & PERFORMANCE ANALYSIS:\n{rd['text']}"
-                r_col1, r_col2 = st.columns(2)
-                with r_col1:
-                    try:
-                        rem_pdf = tengeneza_pdf_rasmi(
-                            school_name,
-                            f"ACADEMIC REPORT & REMEDIAL PLAN: {rd['student']}",
-                            st.session_state.user_name,
-                            st.session_state.user_role,
-                            curriculum,
-                            level,
-                            full_report_body,
-                            logo_file=school_logo
-                        )
-                        st.download_button(
-                            "📄 Pakua Report Card (PDF Rasmi)",
-                            data=rem_pdf,
-                            file_name=f"Report_Card_{rd['student'].replace(' ', '_')}.pdf",
-                            mime="application/pdf",
-                            use_container_width=True
-                        )
-                    except Exception:
-                        st.download_button("📥 Pakua Mpango (.txt)", data=full_report_body, file_name=f"Plan_{rd['student']}.txt", use_container_width=True)
-                with r_col2:
-                    st.download_button(
-                        "📥 Pakua Maandishi (.txt)",
-                        data=full_report_body,
-                        file_name=f"Plan_{rd['student']}.txt",
-                        mime="text/plain",
-                        use_container_width=True
+            if st.button("💾 Hifadhi Alama & Panga Daraja", use_container_width=True):
+                if g_student_name.strip() and subject_input.strip():
+                    pct = round((score_input / total_input) * 100, 1)
+                    grd = pata_daraja_kamili(pct, curriculum)
+                    conn = sqlite3.connect("school_brain.db")
+                    c = conn.cursor()
+                    c.execute(
+                        "INSERT INTO exam_records (teacher_name, school_name, curriculum, level, exam_term, student_name, subject, score, total, percentage, grade_label, date_added) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                        (st.session_state.user_name, school_name, curriculum, level, exam_term, g_student_name.strip(), subject_input.strip(), score_input, total_input, pct, grd, str(datetime.date.today()))
                     )
-    else:
-        st.info("ℹ️ Sehemu hii ya kuingiza alama ni kwa ajili ya Walimu, Wakuu wa Shule, na Wazazi (wanaoangalia matokeo ya watoto wao). Kama mwanafunzi, tumia **Tab 1 (Chat & Learn)** au **Tab 2 (Practicals & Revision)** kujipima!")
+                    conn.commit()
+                    conn.close()
+                    # Hifadhi pia kwenye jedwali la zamani kwa akiba
+                    save_grade(g_student_name.strip(), f"{subject_input.strip()} ({exam_term})", score_input, total_input, st.session_state.user_name)
+                    st.success(f"✅ Imehifadhiwa: **{g_student_name}** ({exam_term}) — {subject_input}: **{score_input}/{total_input} ({pct}%)** | Daraja: **{grd}**")
 
                         
