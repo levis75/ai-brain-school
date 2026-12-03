@@ -3,3 +3,4 @@ groq
 ddgs
 gTTS
 fpdf2 
+pandas
