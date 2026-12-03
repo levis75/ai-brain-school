@@ -1258,176 +1258,393 @@ with tab4:
                 )
             except Exception:
                 st.download_button("📥 Pakua Ushauri (.txt)", data=ca_text, file_name="Career_Guidance.txt", use_container_width=True)
-                # -------------------------------------
-# TAB 5: SMART EXAM MARKING, MERIT LIST (#1 - LAST) & CAT TRACKER
 # -------------------------------------
-def init_exam_records_db():
+# TAB 5: UNIVERSAL MULTI-CURRICULUM MARKSHEET (7 TO 15+ SUBJECTS) & SCHOOL VAULT
+# -------------------------------------
+import json
+
+def init_universal_erp_db():
     conn = sqlite3.connect("school_brain.db")
     c = conn.cursor()
     c.execute("""
-        CREATE TABLE IF NOT EXISTS exam_records (
+        CREATE TABLE IF NOT EXISTS universal_marksheet (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
-            teacher_name TEXT,
             school_name TEXT,
+            school_pin TEXT,
             curriculum TEXT,
             level TEXT,
+            class_name TEXT,
             exam_term TEXT,
             student_name TEXT,
-            subject TEXT,
-            score REAL,
-            total REAL,
-            percentage REAL,
-            grade_label TEXT,
+            subjects_json TEXT,
+            num_subjects INTEGER,
+            total_marks REAL,
+            max_possible REAL,
+            average_pct REAL,
+            mean_grade TEXT,
+            recorded_by TEXT,
             date_added TEXT
+        )
+    """)
+    c.execute("""
+        CREATE TABLE IF NOT EXISTS school_fees_ledger (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            school_name TEXT,
+            school_pin TEXT,
+            class_name TEXT,
+            student_name TEXT,
+            term_name TEXT,
+            fee_structure REAL,
+            amount_paid REAL,
+            balance REAL,
+            recorded_by TEXT,
+            last_updated TEXT
         )
     """)
     conn.commit()
     conn.close()
 
-init_exam_records_db()
+init_universal_erp_db()
 
-def pata_daraja_kamili(pct, curr):
+def pata_daraja_universal(score, curr, lvl):
+    # 1. UNIVERSITY / COLLEGE GRADING (GLOBAL & KENYA)
+    if "University" in lvl or "College" in lvl or "Undergraduate" in lvl or "Postgraduate" in lvl:
+        if score >= 70: return "A (First Class / GPA 4.0)"
+        elif score >= 60: return "B (Second Upper / GPA 3.3)"
+        elif score >= 50: return "C (Second Lower / GPA 2.7)"
+        elif score >= 40: return "D (Pass / GPA 2.0)"
+        else: return "E/F (Supplementary / Fail)"
+
+    # 2. TVET / CDACC / VOCATIONAL GRADING
+    if "TVET" in lvl or "CDACC" in lvl or "VETA" in lvl or "Vocational" in lvl or "Polytechnic" in lvl:
+        if score >= 80: return "Distinction (Mastery)"
+        elif score >= 65: return "Credit (Proficient)"
+        elif score >= 50: return "Pass (Competent)"
+        else: return "NYC (Not Yet Competent)"
+
+    # 3. KENYA CBC (PP1 - GRADE 9) vs SENIOR SECONDARY (GRADE 10 - 12)
     if "Kenya" in curr:
-        # Kama ni Sekondari (Grade 10-12 / KCSE) tumia A mpaka E; kama ni CBC Primary/JSS tumia EE, ME, AE, BE
-        if pct >= 80: return "A (80-100%) / EE"
-        elif pct >= 75: return "A- (75-79%) / EE"
-        elif pct >= 70: return "B+ (70-74%) / ME"
-        elif pct >= 65: return "B (65-69%) / ME"
-        elif pct >= 60: return "B- (60-64%) / ME"
-        elif pct >= 55: return "C+ (55-59%) / AE"
-        elif pct >= 50: return "C (50-54%) / AE"
-        elif pct >= 45: return "C- (45-49%) / AE"
-        elif pct >= 40: return "D+ (40-44%) / AE"
-        elif pct >= 35: return "D (35-39%) / BE"
-        elif pct >= 30: return "D- (30-34%) / BE"
-        else: return "E (Below 30%) / BE"
-    elif "UK" in curr or "IGCSE" in curr:
-        if pct >= 90: return "Grade A*"
-        elif pct >= 80: return "Grade A"
-        elif pct >= 70: return "Grade B"
-        elif pct >= 60: return "Grade C"
-        elif pct >= 50: return "Grade D"
-        elif pct >= 40: return "Grade E"
-        else: return "Grade U"
-    elif "Nigeria" in curr:
-        if pct >= 75: return "A1"
-        elif pct >= 70: return "B2"
-        elif pct >= 65: return "B3"
-        elif pct >= 60: return "C4"
-        elif pct >= 55: return "C5"
-        elif pct >= 50: return "C6"
-        elif pct >= 45: return "D7"
-        elif pct >= 40: return "E8"
+        if "Senior Secondary" in lvl:
+            if score >= 80: return "A"
+            elif score >= 75: return "A-"
+            elif score >= 70: return "B+"
+            elif score >= 65: return "B"
+            elif score >= 60: return "B-"
+            elif score >= 55: return "C+"
+            elif score >= 50: return "C"
+            elif score >= 45: return "C-"
+            elif score >= 40: return "D+"
+            elif score >= 35: return "D"
+            elif score >= 30: return "D-"
+            else: return "E"
+        else:
+            if score >= 80: return "EE (Exceeding)"
+            elif score >= 60: return "ME (Meeting)"
+            elif score >= 40: return "AE (Approaching)"
+            else: return "BE (Below)"
+
+    # 4. UK / CAMBRIDGE IGCSE / IB
+    if "UK" in curr or "IGCSE" in curr:
+        if score >= 90: return "A*"
+        elif score >= 80: return "A"
+        elif score >= 70: return "B"
+        elif score >= 60: return "C"
+        elif score >= 50: return "D"
+        elif score >= 40: return "E"
+        else: return "U"
+
+    # 5. NIGERIA (WAEC / NERDC)
+    if "Nigeria" in curr:
+        if score >= 75: return "A1"
+        elif score >= 70: return "B2"
+        elif score >= 65: return "B3"
+        elif score >= 60: return "C4"
+        elif score >= 55: return "C5"
+        elif score >= 50: return "C6"
+        elif score >= 45: return "D7"
+        elif score >= 40: return "E8"
         else: return "F9"
-    elif "US" in curr or "China" in curr:
-        if pct >= 90: return "A (4.0)"
-        elif pct >= 80: return "B (3.0)"
-        elif pct >= 70: return "C (2.0)"
-        elif pct >= 60: return "D (1.0)"
+
+    # 6. US / CHINA / INDIA
+    if "US" in curr or "China" in curr or "India" in curr:
+        if score >= 90: return "A+ (4.0)"
+        elif score >= 80: return "A (3.7)"
+        elif score >= 70: return "B (3.0)"
+        elif score >= 60: return "C (2.0)"
+        elif score >= 50: return "D (1.0)"
         else: return "F (0.0)"
+
+    # 7. UGANDA / TANZANIA / RWANDA / SOUTH AFRICA / GENERAL
+    if score >= 75: return "A (Distinction)"
+    elif score >= 65: return "B (Credit)"
+    elif score >= 50: return "C (Pass)"
+    elif score >= 35: return "D (Subsidiary)"
+    else: return "F (Fail)"
+
+def mapendekezo_masomo_kwa_ngazi(lvl):
+    if "Pre-Primary" in lvl or "Nursery" in lvl or "Kindergarten" in lvl:
+        return ["Language Activities", "Mathematical Activities", "Environmental Activities", "Psychomotor & Creative", "Religious Education", "Kiswahili / Local Lang", "Digital Literacy"]
+    elif "Primary" in lvl or "Junior Secondary" in lvl:
+        return ["Mathematics", "English", "Kiswahili", "Integrated Science", "Social Studies", "CRE / IRE", "Creative Arts & Sports", "Agriculture & Nutrition", "Pre-Technical Studies"]
+    elif "Senior Secondary" in lvl or "High School" in lvl or "IGCSE" in lvl or "O-Level" in lvl:
+        return ["Mathematics", "English", "Kiswahili / Literature", "Biology", "Chemistry", "Physics", "History & Gov", "Geography", "Business Studies", "Computer Studies", "CRE / IRE"]
+    elif "TVET" in lvl or "CDACC" in lvl or "Polytechnic" in lvl:
+        return ["Core Trade Theory", "Practical Workshop 1", "Practical Workshop 2", "ICT & Digital Skills", "Entrepreneurship", "Communication Skills", "Engineering / Applied Maths", "Industrial Attachment"]
     else:
-        if pct >= 75: return "Grade A"
-        elif pct >= 65: return "Grade B"
-        elif pct >= 50: return "Grade C"
-        elif pct >= 35: return "Grade D"
-        else: return "Grade F"
+        return ["Unit 101: Core Course I", "Unit 102: Core Course II", "Unit 103: Research Methods", "Unit 104: Applied Lab/Seminar", "Unit 105: Quantitative Analysis", "Unit 106: Ethics & Leadership", "Unit 107: Elective Module"]
 
 with tab5:
-    st.header("📊 Smart Exam Grader, Merit List (#1 - Last) & CAT Tracker")
-    st.caption(f"Shule: **{school_name}** • Mtaala: **{curriculum}** • Ngazi: **{level}**")
+    st.header("📊 Universal School & University Marksheet + 💰 Secure Vault")
+    st.caption(f"Shule/Chuo: **{school_name}** • Mtaala: **{curriculum}** • Ngazi: **{level}**")
 
-    # 1. SEHEMU YA WAZAZI (PARENTS RESULT & PROGRESS VIEWER)
+    # ULINZI WA SHULE (SCHOOL SECURITY PIN ISOLATION)
+    school_pin = st.text_input(
+        "🔐 Nambari ya Siri ya Shule/Chuo (School Security PIN — Inalinda data za shule yako pekee):",
+        value="1234",
+        type="password",
+        help="Weka PIN ya siri ya shule yako ili hakuna shule nyingine inayoweza kuona alama au ada zenu."
+    )
+
+    # 1. SEHEMU YA WAZAZI (PARENTS RESULT & FEE VIEWER)
     if "Mzazi" in st.session_state.user_role:
-        st.subheader("👨‍👩‍👧 Tazama Matokeo & Maendeleo ya Mtoto Wako")
-        search_child = st.text_input("Jina Kamili la Mtoto Wako:", placeholder="Mfano: Levis Wafula", key="parent_child_search")
+        st.subheader("👨‍👩‍👧 Tazama Matokeo ya Mtoto Wako & Hali ya Ada")
+        search_child = st.text_input("Jina Kamili la Mtoto Wako:", placeholder="Mfano: Levis Wafula", key="parent_uni_search")
         if search_child.strip():
             conn = sqlite3.connect("school_brain.db")
             c = conn.cursor()
-            c.execute("SELECT exam_term, student_name, subject, score, total, percentage, grade_label, date_added FROM exam_records WHERE LOWER(student_name) LIKE ? ORDER BY id DESC", (f"%{search_child.strip().lower()}%",))
-            c_rows = c.fetchall()
+            c.execute("SELECT class_name, exam_term, student_name, subjects_json, total_marks, max_possible, average_pct, mean_grade, level FROM universal_marksheet WHERE school_name = ? AND school_pin = ? AND LOWER(student_name) LIKE ? ORDER BY id DESC", (school_name, school_pin, f"%{search_child.strip().lower()}%"))
+            m_rows = c.fetchall()
+            c.execute("SELECT class_name, student_name, term_name, fee_structure, amount_paid, balance, last_updated FROM school_fees_ledger WHERE school_name = ? AND school_pin = ? AND LOWER(student_name) LIKE ? ORDER BY id DESC", (school_name, school_pin, f"%{search_child.strip().lower()}%"))
+            f_rows = c.fetchall()
             conn.close()
-            if c_rows:
-                for term, s_name, subj, sc, tot, pct, grd, dt in c_rows:
-                    st.markdown(f"""
-                    <div style="background: rgba(15, 35, 70, 0.75); border-left: 4px solid #38BDF8; padding: 10px 15px; border-radius: 10px; margin-bottom: 8px;">
-                        <b>[{term}] 👤 {s_name}</b> • {subj} — Alama: <b>{sc}/{tot} ({pct}%)</b> • Daraja: <b>{grd}</b> <span style="float:right; color:#93C5FD; font-size:0.85rem;">{dt}</span>
-                    </div>
-                    """, unsafe_allow_html=True)
-            else:
-                st.warning("ℹ️ Hakuna matokeo yaliyopatikana kwa jina hilo bado.")
 
-    # 2. SEHEMU YA WALIMU & WAKUU WA SHULE
-    elif st.session_state.user_role in ["Mwalimu (Teacher)", "Mkuu wa Shule (Principal)"]:
-        mode_g = st.radio(
-            "Chagua Hatua:",
+            if m_rows:
+                for r in m_rows:
+                    sub_dict = json.loads(r[3])
+                    sub_lines = " | ".join([f"**{k}:** {v['score']} ({v['grade']})" for k, v in sub_dict.items()])
+                    st.info(f"**{r[2]} ({r[0]} - {r[1]})** | Jumla: **{r[4]}/{r[5]}** | Wastani: **{r[6]}%** | Mean Grade: **{r[7]}**\n\n{sub_lines}")
+            if f_rows:
+                for fr in f_rows:
+                    st.success(f"**{fr[1]} ({fr[0]} - {fr[2]})** — Ada: **Ksh {fr[3]:,.0f}** | Amelipa: **Ksh {fr[4]:,.0f}** | Baki: **Ksh {fr[5]:,.0f}** *(Imesasishwa: {fr[6]})*")
+            if not m_rows and not f_rows:
+                st.warning("ℹ️ Hakuna taarifa zilizopatikana kwa jina hilo (hakikisha umeweka Jina la Shule na School PIN sahihi).")
+
+    # 2. SEHEMU YA WALIMU, WAHADHIRI, MKUU WA SHULE & BURSAR
+    elif st.session_state.user_role in ["Mwalimu (Teacher)", "Mkuu wa Shule (Principal)", "Mfanyakazi / Staff (Bursar / Admin)"]:
+        erp_section = st.radio(
+            "Chagua Mfumo:",
             [
-                "📝 Sahihisha Mtihani (Kwa Picha) & Ingiza Alama",
-                "🏆 Orodha ya Ubora (#1 - Mwisho) & Ufuatiliaji wa CAT 1 vs CAT 2"
+                "📊 Universal Excel Marksheet (Masomo 7 hadi 15+ — Primary hadi University)",
+                "💰 Usimamizi wa Ada & Wanafunzi Wote (Fees & Secure Registry)"
             ],
             horizontal=True
         )
 
-        if "Sahihisha" in mode_g:
-            st.subheader("📝 Sahihisha Karatasi ya Mtihani au Ingiza Alama")
-            c1, c2 = st.columns(2)
-            with c1:
-                g_student_name = st.text_input("Jina la Mwanafunzi:", placeholder="Mfano: Levis Wafula / James Kamau", key="ex_stu_name")
-                exam_term = st.selectbox("Mtihani / Muhula:", ["CAT 1", "CAT 2", "CAT 3", "Mid-Term Exam", "End-Term Exam"])
-                subject_input = st.text_input("Somo / Subject:", placeholder="Mfano: Kiswahili, Mathematics, English...")
-            with c2:
-                total_input = st.number_input("Jumla ya Alama za Mtihani (Total Marks):", min_value=1.0, max_value=500.0, value=100.0, step=1.0)
-                score_input = st.number_input("Alama Alizopata (au acha 0 kama AI itasahihisha picha):", min_value=0.0, max_value=500.0, value=0.0, step=1.0)
+        if "Excel" in erp_section:
+            st.subheader(f"📊 Ingiza Alama ({level} — {curriculum})")
+            with st.expander("➕ Ingiza Alama za Mwanafunzi (Chagua Idadi ya Masomo / Units: 7 au Zaidi)", expanded=True):
+                c_top1, c_top2, c_top3, c_top4 = st.columns(4)
+                with c_top1:
+                    m_student = st.text_input("Jina la Mwanafunzi:", placeholder="Mfano: Levis Wafula", key="u_stu")
+                with c_top2:
+                    m_class = st.text_input("Darasa / Kozi / Stream:", value=level, key="u_cls")
+                with c_top3:
+                    m_term = st.selectbox("Mtihani / Semester:", ["CAT 1", "CAT 2", "Mid-Term", "End-Term Exam", "Semester 1", "Semester 2"], key="u_trm")
+                with c_top4:
+                    num_subs = st.number_input("Idadi ya Masomo / Units:", min_value=1, max_value=15, value=7, step=1, key="u_num_subs")
 
-            # USAHIHISHAJI WA KARATASI YA MTIHANI KWA PICHA (AI EXAM PAPER AUTO-MARKER)
-            with st.expander("📸 Sahihisha Karatasi ya Mtihani wa Mwanafunzi Kwa Picha (AI Auto-Mark)", expanded=False):
-                st.caption("Piga picha au pakia karatasi ya majibu ya mwanafunzi—AI itasahihisha kila swali na kukupa alama kamili kati ya jumla!")
-                ex_img_mode = st.radio("Weka Picha:", ["📁 Chagua Picha (Gallery)", "📷 Piga Picha (Camera)"], horizontal=True, key="ex_img_m")
-                ex_pic = st.file_uploader("Pakia karatasi ya mtihani:", type=["jpg", "jpeg", "png"], key="ex_up") if "Gallery" in ex_img_mode else st.camera_input("Piga picha mtihani:", key="ex_cam")
+                default_subs = mapendekezo_masomo_kwa_ngazi(level)
+                entered_subjects = {}
 
-                if ex_pic is not None:
-                    st.image(ex_pic, width=260)
-                    if st.button("🔍 Sahihisha Mtihani Huu & Kokotoa Alama", use_container_width=True):
-                        with st.spinner("Mwalimu wa AI anasahihisha karatasi ya mtihani..."):
-                            try:
-                                import re
-                                b64_ex = base64.b64encode(ex_pic.getvalue()).decode("utf-8")
-                                m_type = ex_pic.type if hasattr(ex_pic, "type") and ex_pic.type else "image/jpeg"
-                                mark_prompt = f"""
-                                You are an official examiner for {curriculum} ({level}).
-                                Mark this student's exam paper ({subject_input}, {exam_term}) out of a total of {total_input} marks.
-                                1. Check every question answered by the student: mark ✅ for correct and ❌ for incorrect, showing the correct answer where missed.
-                                2. Calculate the exact total marks scored out of {total_input}.
-                                3. At the very end of your response, write clearly on its own line: FINAL_SCORE: [number]/{total_input}
-                                Reply in {language}.
-                                """
-                                v_res = groq_client.chat.completions.create(
-                                    model="qwen/qwen3.8-27b",
-                                    messages=[{"role": "user", "content": [{"type": "text", "text": mark_prompt}, {"type": "image_url", "image_url": {"url": f"data:{m_type};base64,{b64_ex}"}}]}],
-                                    temperature=0.2,
-                                    max_tokens=2048
-                                )
-                                mark_out = re.sub(r"<think>.*?</think>", "", v_res.choices[0].message.content, flags=re.DOTALL).strip()
-                                st.markdown(mark_out)
-                                match = re.search(r"FINAL_SCORE:\s*([0-9.]+)", mark_out)
-                                if match:
-                                    st.success(f"🎯 AI imekokotoa alama: **{match.group(1)} / {total_input}**. Weka namba hiyo kwenye kisanduku cha 'Alama Alizopata' hapo juu kisha ubonyeze **Hifadhi Alama**!")
-                            except Exception as e:
-                                st.error(f"Hitilafu wakati wa kusahihisha: {e}")
+                cols = st.columns(3)
+                for i in range(int(num_subs)):
+                    col_idx = i % 3
+                    def_name = default_subs[i] if i < len(default_subs) else f"Subject / Unit {i+1}"
+                    with cols[col_idx]:
+                        s_name = st.text_input(f"Somo / Unit {i+1}:", value=def_name, key=f"usn_{i}")
+                        s_score = st.number_input(f"Alama ({s_name[:15]}):", min_value=0.0, max_value=100.0, value=70.0, step=1.0, key=f"usv_{i}")
+                        s_grade = pata_daraja_universal(s_score, curriculum, level)
+                        st.caption(f"Daraja: **{s_grade}**")
+                        entered_subjects[s_name.strip() if s_name.strip() else f"Subject {i+1}"] = {
+                            "score": s_score,
+                            "grade": s_grade
+                        }
 
-            if st.button("💾 Hifadhi Alama & Panga Daraja", use_container_width=True):
-                if g_student_name.strip() and subject_input.strip():
-                    pct = round((score_input / total_input) * 100, 1)
-                    grd = pata_daraja_kamili(pct, curriculum)
-                    conn = sqlite3.connect("school_brain.db")
-                    c = conn.cursor()
-                    c.execute(
-                        "INSERT INTO exam_records (teacher_name, school_name, curriculum, level, exam_term, student_name, subject, score, total, percentage, grade_label, date_added) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                        (st.session_state.user_name, school_name, curriculum, level, exam_term, g_student_name.strip(), subject_input.strip(), score_input, total_input, pct, grd, str(datetime.date.today()))
+                if st.button("💾 Hifadhi Kwenye Excel Marksheet & Panga Madaraja", use_container_width=True):
+                    if m_student.strip():
+                        tot_m = round(sum(v["score"] for v in entered_subjects.values()), 1)
+                        max_p = round(len(entered_subjects) * 100.0, 1)
+                        avg_p = round((tot_m / max_p) * 100.0, 1) if max_p > 0 else 0.0
+                        m_grd = pata_daraja_universal(avg_p, curriculum, level)
+
+                        conn = sqlite3.connect("school_brain.db")
+                        c = conn.cursor()
+                        c.execute("""
+                            INSERT INTO universal_marksheet (
+                                school_name, school_pin, curriculum, level, class_name, exam_term, student_name,
+                                subjects_json, num_subjects, total_marks, max_possible, average_pct, mean_grade,
+                                recorded_by, date_added
+                            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        """, (
+                            school_name, school_pin, curriculum, level, m_class.strip(), m_term, m_student.strip(),
+                            json.dumps(entered_subjects), len(entered_subjects), tot_m, max_p, avg_p, m_grd,
+                            st.session_state.user_name, str(datetime.date.today())
+                        ))
+                        conn.commit()
+                        conn.close()
+                        st.success(f"✅ **{m_student}** ({len(entered_subjects)} subjects) amehifadhiwa! Jumla: **{tot_m}/{max_p}** | Wastani: **{avg_p}%** | Mean Grade: **{m_grd}**")
+                    else:
+                        st.error("⚠️ Tafadhali weka Jina la Mwanafunzi.")
+
+            # ONYESHA JEDWALI KAMA EXCEL (RANKED #1 TO LAST)
+            st.divider()
+            st.subheader(f"📋 Jedwali la Alama la {school_name} (Excel View — #1 mpaka Mwisho)")
+            conn = sqlite3.connect("school_brain.db")
+            c = conn.cursor()
+            c.execute("SELECT * FROM universal_marksheet WHERE school_name = ? AND school_pin = ? ORDER BY average_pct DESC", (school_name, school_pin))
+            u_rows = c.fetchall()
+            conn.close()
+
+            if u_rows:
+                import pandas as pd
+                table_data = []
+                for pos, r in enumerate(u_rows, start=1):
+                    sub_dict = json.loads(r[8])
+                    row_entry = {
+                        "Pos": f"#{pos}",
+                        "Student Name": r[7],
+                        "Level / Class": f"{r[4]} ({r[5]})",
+                        "Exam": r[6],
+                        "Subjects": r[9],
+                        "Total": f"{r[10]}/{r[11]}",
+                        "Avg (%)": r[12],
+                        "Mean Grade": r[13]
+                    }
+                    for subj_k, subj_v in sub_dict.items():
+                        row_entry[subj_k] = f"{subj_v['score']} ({subj_v['grade']})"
+                    table_data.append(row_entry)
+
+                df_marks = pd.DataFrame(table_data).fillna("-")
+                st.dataframe(df_marks, use_container_width=True, hide_index=True)
+
+                dl_m1, dl_m2 = st.columns(2)
+                with dl_m1:
+                    st.download_button(
+                        "📥 Pakua Excel Marksheet (.csv)",
+                        data=df_marks.to_csv(index=False),
+                        file_name=f"{school_name.replace(' ', '_')}_Universal_Marksheet.csv",
+                        mime="text/csv",
+                        use_container_width=True
                     )
-                    conn.commit()
-                    conn.close()
-                    # Hifadhi pia kwenye jedwali la zamani kwa akiba
-                    save_grade(g_student_name.strip(), f"{subject_input.strip()} ({exam_term})", score_input, total_input, st.session_state.user_name)
-                    st.success(f"✅ Imehifadhiwa: **{g_student_name}** ({exam_term}) — {subject_input}: **{score_input}/{total_input} ({pct}%)** | Daraja: **{grd}**")
+                with dl_m2:
+                    if st.button("🧠 AI Uchambuzi wa Madaraja, Udhaifu & Maendeleo", use_container_width=True):
+                        with st.spinner("AI inachambua jedwali lote la wanafunzi..."):
+                            ai_sheet_prompt = f"""
+                            Wewe ni Mkuu wa Masomo / Dean wa '{school_name}' ({curriculum} - {level}).
+                            Hili ndilo jedwali la matokeo ya wanafunzi:
+                            {df_marks.to_string(index=False)}
+
+                            Chambua kwa undani katika lugha ya {language}:
+                            1. **Nafasi za Juu (#1 - #3) na Wastani wa Darasa/Kozi.**
+                            2. **Udhaifu wa Kila Mwanafunzi:** Taja kila mwanafunzi na masomo/units alizo na alama za chini (mfano: *"Levis ni dhaifu katika Maths, English..."*) na jinsi ya kumsaidia.
+                            3. **Ulinganisho wa Mitihani (CAT 1 vs CAT 2 / Semesters):** Kama mwanafunzi ana rekodi zaidi ya moja, onyesha nani amepanda na nani ameshuka ili asaidiwe.
+                            """
+                            resp = groq_client.chat.completions.create(model=MODEL_NAME, messages=[{"role": "user", "content": ai_sheet_prompt}])
+                            st.markdown(resp.choices[0].message.content)
+            else:
+                st.info("ℹ️ Bado hakuna alama kwenye Excel Marksheet ya shule hii. Ingiza mwanafunzi wako wa kwanza hapo juu!")
+
+        else:
+            # =====================================
+            # 💰 MFUMO WA ADA YA SHULE & USAJILI WA WANAFUNZI (SECURE ROLE-BASED ACCESS)
+            # =====================================
+            st.subheader(f"💰 Daftari la Ada & Wanafunzi — {school_name}")
+            is_admin_or_bursar = st.session_state.user_role in ["Mkuu wa Shule (Principal)", "Mfanyakazi / Staff (Bursar / Admin)"]
+
+            if is_admin_or_bursar:
+                st.success("🔓 **Ruhusa ya Uongozi / Bursar:** Unaona rekodi za ada na idadi ya wanafunzi wa **SHULE/CHUO KIZIMA**.")
+                allowed_class = st.text_input("Chuja kwa Darasa/Kozi (au acha wazi kuona SHULE NZIMA):", value="", placeholder="Mfano: Grade 7 East (acha wazi kwa shule nzima)")
+            else:
+                st.warning("🔒 **Ruhusa ya Mwalimu wa Darasa (Class Teacher):** Unaona rekodi za ada za **DARASA LAKO PEKEE**.")
+                allowed_class = st.text_input("Weka Jina la Darasa Lako (Class Teacher):", value=level, key="ct_u_class")
+
+            with st.expander("➕ Rekodi Malipo ya Ada ya Mwanafunzi", expanded=True):
+                fc1, fc2, fc3 = st.columns(3)
+                with fc1:
+                    f_student = st.text_input("Jina la Mwanafunzi:", placeholder="Mfano: Levis Wafula", key="ufee_stu")
+                    f_class = st.text_input("Darasa / Kozi:", value=allowed_class if allowed_class else level, disabled=(not is_admin_or_bursar), key="ufee_cls")
+                with fc2:
+                    f_term = st.selectbox("Muhula / Semester:", ["Term 1", "Term 2", "Term 3", "Semester 1", "Semester 2"], key="ufee_trm")
+                    f_structure = st.number_input("Ada ya Shule (Fees Structure):", min_value=0.0, value=25000.0, step=500.0, key="ufee_str")
+                with fc3:
+                    f_paid = st.number_input("Kiasi Alicholipa (Amount Paid):", min_value=0.0, value=15000.0, step=500.0, key="ufee_pd")
+                    f_bal = f_structure - f_paid
+                    st.metric("Salio / Baki (Balance):", f"{f_bal:,.0f}")
+
+                if st.button("💾 Hifadhi Malipo ya Ada", use_container_width=True):
+                    if f_student.strip() and f_class.strip():
+                        conn = sqlite3.connect("school_brain.db")
+                        c = conn.cursor()
+                        c.execute(
+                            "INSERT INTO school_fees_ledger (school_name, school_pin, class_name, student_name, term_name, fee_structure, amount_paid, balance, recorded_by, last_updated) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                            (school_name, school_pin, f_class.strip(), f_student.strip(), f_term, f_structure, f_paid, f_bal, st.session_state.user_name, str(datetime.date.today()))
+                        )
+                        conn.commit()
+                        conn.close()
+                        st.success(f"✅ Malipo ya **{f_student}** ({f_class}) yamehifadhiwa! Amelipa: **{f_paid:,.0f}** | Baki: **{f_bal:,.0f}**")
+                    else:
+                        st.error("⚠️ Tafadhali jaza jina la mwanafunzi na darasa.")
+
+            conn = sqlite3.connect("school_brain.db")
+            c = conn.cursor()
+            if is_admin_or_bursar and not allowed_class.strip():
+                c.execute("SELECT class_name, student_name, term_name, fee_structure, amount_paid, balance, last_updated FROM school_fees_ledger WHERE school_name = ? AND school_pin = ? ORDER BY id DESC", (school_name, school_pin))
+            else:
+                target_c = allowed_class.strip() if allowed_class.strip() else level
+                c.execute("SELECT class_name, student_name, term_name, fee_structure, amount_paid, balance, last_updated FROM school_fees_ledger WHERE school_name = ? AND school_pin = ? AND LOWER(class_name) = ? ORDER BY id DESC", (school_name, school_pin, target_c.lower()))
+            fee_records = c.fetchall()
+            conn.close()
+
+            if fee_records:
+                import pandas as pd
+                total_students = len({r[1].lower() for r in fee_records})
+                total_expected = sum(r[3] for r in fee_records)
+                            total_expected = sum(r[3] for r in fee_records)
+                total_collected = sum(r[4] for r in fee_records)
+                total_balance = sum(r[5] for r in fee_records)
+
+                m1, m2, m3, m4 = st.columns(4)
+                m1.metric("👨‍🎓 Jumla ya Wanafunzi", f"{total_students}")
+                m2.metric("🏦 Jumla ya Ada", f"{total_expected:,.0f}")
+                m3.metric("✅ Jumla Iliyolipwa", f"{total_collected:,.0f}")
+                m4.metric("⏳ Jumla ya Baki", f"{total_balance:,.0f}")
+
+                fee_table = []
+                for r in fee_records:
+                    status = "✅ Amekamilisha (Cleared)" if r[5] <= 0 else "⏳ Ana Baki (Pending)"
+                    fee_table.append({
+                        "Student Name": r[1],
+                        "Class / Course": r[0],
+                        "Term / Sem": r[2],
+                        "Fee Structure": f"{r[3]:,.0f}",
+                        "Amount Paid": f"{r[4]:,.0f}",
+                        "Balance": f"{r[5]:,.0f}",
+                        "Status": status,
+                        "Updated": r[6]
+                    })
+                df_fees = pd.DataFrame(table_data) if False else pd.DataFrame(fee_table)
+                st.dataframe(df_fees, use_container_width=True, hide_index=True)
+
+                st.download_button(
+                    "📥 Pakua Taarifa ya Ada Kama Excel (.csv)",
+                    data=df_fees.to_csv(index=False),
+                    file_name=f"{school_name.replace(' ', '_')}_Fees_Report.csv",
+                    mime="text/csv",
+                    use_container_width=True
+                )
+            else:
+                st.info("ℹ️ Bado hakuna rekodi za ada zilizohifadhiwa kwa darasa/shule hii.")
+            else:
+                st.info("ℹ️ Sehemu hii ya alama na ada ni kwa ajili ya Walimu, Wahadhiri, Wakuu wa Shule, Bursar, na Wazazi.")
 
                         
