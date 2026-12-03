@@ -1643,7 +1643,7 @@ with tab5:
                 )
             else:
                 st.info("ℹ️ Bado hakuna rekodi za ada zilizohifadhiwa kwa darasa/shule hii.")
-            else:
-                st.info("ℹ️ Sehemu hii ya alama na ada ni kwa ajili ya Walimu, Wahadhiri, Wakuu wa Shule, Bursar, na Wazazi.")
+    else:
+        st.info("ℹ️ Sehemu hii ya alama na ada ni kwa ajili ya Walimu, Wahadhiri, Wakuu wa Shule, Bursar, na Wazazi.")
 
                         
