@@ -2,5 +2,7 @@ streamlit
 groq
 ddgs
 gTTS
-fpdf2 
+fpdf2
 pandas
+psycopg2-binary
+
