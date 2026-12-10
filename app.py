@@ -420,7 +420,7 @@ with st.sidebar:
     level = st.selectbox("Ngazi ya Elimu / Class Level:", levels_by_curriculum[curriculum])
 
     language = st.selectbox("Lugha / Language:", [
-        "English", "Kiswahili", "🤟 Sign Language (KSL / ASL)", 
+        "English", "🤟 Sign Language (KSL / ASL)", 
         "Chinese (中文)", "French (Français)", "Spanish (Español)", 
         "Arabic (العربية)", "Hindi (हिन्दी)", "Portuguese (Português)", 
         "German (Deutsch)", "Japanese (日本語)", "Kinyarwanda", 
