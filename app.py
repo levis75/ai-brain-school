@@ -18,8 +18,75 @@ import urllib.parse
 
 GEMINI_KEY = st.secrets.get("GEMINI_API_KEY", "")
 gemini_client = genai.Client(api_key=GEMINI_KEY) if GEMINI_KEY else None
+def tafuta_vyanzo_mtandaoni(mada):
+    try:
+        with DDGS() as ddgs:
+            results = list(ddgs.text(f"{mada} KNEC KICD syllabus documentation example", max_results=4))
+        if not results:
+            return ""
+        return "\n".join([f"- {r.get('title', '')}: {r.get('body', '')}" for r in results])
+    except Exception:
+        return ""
 
 def ask_google_gemini(prompt_text):
+    # HATUA 1: Tafuta habari halisi mtandaoni
+    vyanzo = tafuta_vyanzo_mtandaoni(prompt_text[:120])
+
+    # HATUA 2: AI ya 1 (DeepSeek / Llama kwenye Groq) inafikiri na kuandika rasimu ya kina
+    rasimu_ya_kwanza = ""
+    try:
+        groq_c = Groq(api_key=st.secrets["GROQ_API_KEY"])
+        avail = [
+            m.id for m in groq_c.models.list().data
+            if "whisper" not in m.id.lower() and "guard" not in m.id.lower()
+        ]
+        m_id = next((m for m in avail if "deepseek" in m.lower()), 
+               next((m for m in avail if "llama-3.3" in m.lower() or "70b" in m.lower()), avail[0]))
+        
+        r = groq_c.chat.completions.create(
+            model=m_id,
+            messages=[
+                {"role": "system", "content": "Fikiri kwa kina hatua kwa hatua. Andika maelezo marefu, ya kitaalamu, yenye mifano, code, na majedwali kamili."},
+                {"role": "user", "content": f"Vyanzo:\n{vyanzo}\n\nKazi:\n{prompt_text}"}
+            ],
+            temperature=0.3,
+            max_tokens=4000
+        )
+        rasimu_ya_kwanza = r.choices[0].message.content
+    except Exception:
+        rasimu_ya_kwanza = ""
+
+    # HATUA 3: AI ya 2 (Google Gemini) inachukua fikra za DeepSeek/Llama + Vyanzo, inaboresha na kutoa jibu la mwisho
+    if gemini_client:
+        prompt_ya_umoja = f"""Wewe ni Mkuu wa Jopo la AI (Google Gemini + DeepSeek) katika AI Brain School.
+Unganisha vyanzo vya mtandaoni na uchambuzi wa AI mwenzako hapa chini ili kutoa jibu bora, refu, na lililokamilika zaidi kwa mwanafunzi au mwalimu wa Kenya (CBC / KNEC):
+
+VYANZO VYA MTANDAONI:
+{vyanzo}
+
+UCHAMBUZI WA AI YA KWANZA (DEEPSEEK/LLAMA):
+{rasimu_ya_kwanza}
+
+SWALI LA AWALI LA MTUMIAJI:
+{prompt_text}
+
+MAELEKEZO:
+- Kama ni Project (mfano Computer Project au Science Fair), toa **Documentation Kamili** (Title, Problem Statement, Objectives, System Design/Tables, Code/Formulas, User Manual, na Conclusion).
+- Kama ni Lesson Plan, Scheme of Work, au Mtihani, panga kwa majedwali na sehemu zote za KICD/KNEC.
+- Boresha makosa yoyote, pangilia kwa vichwa vizuri, na uandike kwa ufasaha mkubwa."""
+
+        for m_name in ["gemini-flash-latest", "gemini-2.5-flash", "gemini-2.0-flash"]:
+            try:
+                resp = gemini_client.models.generate_content(
+                    model=m_name,
+                    contents=prompt_ya_umoja
+                )
+                if resp and resp.text:
+                    return resp.text
+            except Exception:
+                continue
+
+    return rasimu_ya_kwanza if rasimu_ya_kwanza else "⚠️ Samahani, jaribu tena baada ya sekunde chache."
     if gemini_client:
         for m_name in ["gemini-flash-latest", "gemini-2.5-flash", "gemini-2.0-flash"]:
             try:
