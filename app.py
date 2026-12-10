@@ -71,10 +71,10 @@ SWALI LA AWALI LA MTUMIAJI:
 {prompt_text}
 
 MAELEKEZO:
+- **SHERIA KUU YA LUGHA (STRICT LANGUAGE RULE):** Tambua lugha aliyotumia mtumiaji kwenye SWALI LA AWALI (mfano: Kiingereza, Kiswahili, Kifaransa, Kiarabu, n.k.) na **JIBU LOTE KWA LUGHA HIYO HIYO PEKEE**. Kama ameuliza kwa Kiingereza, jibu 100% kwa Kiingereza kizuri. Kama ameuliza kwa Kiswahili, jibu 100% kwa Kiswahili sanifu cha kitaaluma cha Kenya/KICD (mfano: 'Majani' sio 'mabegu', 'Malengo' sio 'malipi'). Kama ameomba lugha maalumu (mfano: "Explain in French"), tumia lugha hiyo.
 - Kama ni Project (mfano Computer Project au Science Fair), toa **Documentation Kamili** (Title, Problem Statement, Objectives, System Design/Tables, Code/Formulas, User Manual, na Conclusion).
 - Kama ni Lesson Plan, Scheme of Work, au Mtihani, panga kwa majedwali na sehemu zote za KICD/KNEC.
 - Boresha makosa yoyote, pangilia kwa vichwa vizuri, na uandike kwa ufasaha mkubwa."""
-
         for m_name in ["gemini-flash-latest", "gemini-2.5-flash", "gemini-2.0-flash"]:
             try:
                 resp = gemini_client.models.generate_content(
