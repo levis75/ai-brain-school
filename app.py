@@ -18,21 +18,10 @@ import urllib.parse
 
 GEMINI_KEY = st.secrets.get("GEMINI_API_KEY", "")
 gemini_client = genai.Client(api_key=GEMINI_KEY) if GEMINI_KEY else None
-def tafuta_vyanzo_mtandaoni(mada):
-    try:
-        with DDGS() as ddgs:
-            results = list(ddgs.text(f"{mada} KNEC KICD syllabus documentation example", max_results=4))
-        if not results:
-            return ""
-        return "\n".join([f"- {r.get('title', '')}: {r.get('body', '')}" for r in results])
-    except Exception:
-        return ""
-
 def ask_google_gemini(prompt_text):
-    # HATUA 1: Tafuta habari halisi mtandaoni
-    vyanzo = tafuta_vyanzo_mtandaoni(prompt_text[:120])
+    vyanzo = tafuta_vyanzo_mtandaoni(prompt_text[:100])
 
-    # HATUA 2: AI ya 1 (DeepSeek / Llama kwenye Groq) inafikiri na kuandika rasimu ya kina
+    # HATUA 1: AI ya 1 (Groq / Llama / DeepSeek)
     rasimu_ya_kwanza = ""
     try:
         groq_c = Groq(api_key=st.secrets["GROQ_API_KEY"])
@@ -40,42 +29,34 @@ def ask_google_gemini(prompt_text):
             m.id for m in groq_c.models.list().data
             if "whisper" not in m.id.lower() and "guard" not in m.id.lower()
         ]
-        m_id = next((m for m in avail if "deepseek" in m.lower()), 
-               next((m for m in avail if "llama-3.3" in m.lower() or "70b" in m.lower()), avail[0]))
+        m_id = next((m for m in avail if "llama-3.3" in m.lower() or "70b" in m.lower()), avail[0])
         
         r = groq_c.chat.completions.create(
             model=m_id,
             messages=[
-                {"role": "system", "content": "Fikiri kwa kina hatua kwa hatua. Andika maelezo marefu, ya kitaalamu, yenye mifano, code, na majedwali kamili."},
-                {"role": "user", "content": f"Vyanzo:\n{vyanzo}\n\nKazi:\n{prompt_text}"}
+                {"role": "system", "content": "You are an expert Kenyan curriculum educator. Follow the user's exact language and write detailed, structured academic content."},
+                {"role": "user", "content": f"Sources:\n{vyanzo}\n\nTask:\n{prompt_text}"}
             ],
             temperature=0.3,
-            max_tokens=4000
+            max_tokens=2048
         )
         rasimu_ya_kwanza = r.choices[0].message.content
     except Exception:
         rasimu_ya_kwanza = ""
 
-    # HATUA 3: AI ya 2 (Google Gemini) inachukua fikra za DeepSeek/Llama + Vyanzo, inaboresha na kutoa jibu la mwisho
+    # HATUA 2: AI ya 2 (Google Gemini) inaboresha au kujibu moja kwa moja
     if gemini_client:
-        prompt_ya_umoja = f"""Wewe ni Mkuu wa Jopo la AI (Google Gemini + DeepSeek) katika AI Brain School.
-Unganisha vyanzo vya mtandaoni na uchambuzi wa AI mwenzako hapa chini ili kutoa jibu bora, refu, na lililokamilika zaidi kwa mwanafunzi au mwalimu wa Kenya (CBC / KNEC):
+        prompt_ya_umoja = f"""You are the Lead AI Educator (Google Gemini + DeepSeek) at AI Brain School (Kenya CBC & KCSE).
+Sources: {vyanzo}
+Draft Analysis: {rasimu_ya_kwanza}
+User Request: {prompt_text}
 
-VYANZO VYA MTANDAONI:
-{vyanzo}
+RULES:
+- STRICT LANGUAGE RULE: Reply 100% in the EXACT same language used in the User Request (if English -> 100% English; if Kiswahili -> 100% standard Kenyan Kiswahili).
+- If the request is a Project (e.g. KCSE Computer Project Paper 3), write a complete, structured documentation (Title, Problem Statement, Objectives, System Design/Tables, Code/SQL, User Manual, Conclusion).
+- If it is a Lesson Plan, Scheme of Work, or Exam, organize clearly with tables."""
 
-UCHAMBUZI WA AI YA KWANZA (DEEPSEEK/LLAMA):
-{rasimu_ya_kwanza}
-
-SWALI LA AWALI LA MTUMIAJI:
-{prompt_text}
-
-MAELEKEZO:
-- **SHERIA KUU YA LUGHA (STRICT LANGUAGE RULE):** Tambua lugha aliyotumia mtumiaji kwenye SWALI LA AWALI (mfano: Kiingereza, Kiswahili, Kifaransa, Kiarabu, n.k.) na **JIBU LOTE KWA LUGHA HIYO HIYO PEKEE**. Kama ameuliza kwa Kiingereza, jibu 100% kwa Kiingereza kizuri. Kama ameuliza kwa Kiswahili, jibu 100% kwa Kiswahili sanifu cha kitaaluma cha Kenya/KICD (mfano: 'Majani' sio 'mabegu', 'Malengo' sio 'malipi'). Kama ameomba lugha maalumu (mfano: "Explain in French"), tumia lugha hiyo.
-- Kama ni Project (mfano Computer Project au Science Fair), toa **Documentation Kamili** (Title, Problem Statement, Objectives, System Design/Tables, Code/Formulas, User Manual, na Conclusion).
-- Kama ni Lesson Plan, Scheme of Work, au Mtihani, panga kwa majedwali na sehemu zote za KICD/KNEC.
-- Boresha makosa yoyote, pangilia kwa vichwa vizuri, na uandike kwa ufasaha mkubwa."""
-        for m_name in ["gemini-flash-latest", "gemini-2.5-flash", "gemini-2.0-flash"]:
+        for m_name in ["gemini-2.5-flash", "gemini-flash-latest", "gemini-2.0-flash"]:
             try:
                 resp = gemini_client.models.generate_content(
                     model=m_name,
@@ -86,7 +67,7 @@ MAELEKEZO:
             except Exception:
                 continue
 
-    return rasimu_ya_kwanza if rasimu_ya_kwanza else "⚠️ Samahani, jaribu tena baada ya sekunde chache."
+    return rasimu_ya_kwanza if rasimu_ya_kwanza else "⚠️ Samahani, mtandao wa AI umejaa kwa sekunde chache. Tafadhali bonyeza tena!"
     if gemini_client:
         for m_name in ["gemini-flash-latest", "gemini-2.5-flash", "gemini-2.0-flash"]:
             try:
@@ -1904,6 +1885,7 @@ if st.button("🚀 Tengeneza Kwa Google Gemini & Hifadhi Kwenye Neon", use_conta
                     try:
                         import re
                         clean_g_topic = re.sub(r'\b(paper\s*\d+|kcse|cbc|notes|exam|past\s*papers?)\b', '', g_topic, flags=re.IGNORECASE).strip()
+                        clean_g_topic = re.sub(r'\b(make\s*a|write\s*a|create\s*a|project|paper\s*\d+|kcse|cbc|notes|exam|past\s*papers?|form\s*\d+|grade\s*\d+)\b', '', g_topic, flags=re.IGNORECASE).strip()
                         if not clean_g_topic:
                             clean_g_topic = g_topic
                         img_results = list(DDGS().images(
