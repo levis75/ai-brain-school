@@ -49,7 +49,7 @@ def ask_google_gemini(prompt_text):
 def get_neon_conn():
     if not HAS_PG:
         return None
-    try:
+try:
     import psycopg2
     HAS_PG = True
 except ImportError:
