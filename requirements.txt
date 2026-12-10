@@ -1,8 +1,8 @@
 streamlit
+google-genai
 groq
-ddgs
-gTTS
-fpdf2
 pandas
+pillow
 psycopg2-binary
+
 
