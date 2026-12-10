@@ -11,11 +11,21 @@ import hashlib
 import sqlite3
 import datetime
 import base64
-try:
-    import psycopg2
-    HAS_PG = True
-except ImportError:
-    HAS_PG = False
+from google import genai
+import urllib.parse
+
+gemini_client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
+
+def ask_google_gemini(prompt_text):
+    for m_name in ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"]:
+        try:
+            resp = gemini_client.models.generate_content(model=m_name, contents=prompt_text)
+            if resp and resp.text:
+                return resp.text
+        except Exception:
+            continue
+    return "Imeshindwa kuunganisha na Google Gemini sasa hivi. Hakikisha GEMINI_API_KEY iko sahihi kwenye Secrets."
+    
 
 def get_neon_conn():
     if not HAS_PG:
@@ -420,7 +430,7 @@ with st.sidebar:
     level = st.selectbox("Ngazi ya Elimu / Class Level:", levels_by_curriculum[curriculum])
 
     language = st.selectbox("Lugha / Language:", [
-        "English", "🤟 Sign Language (KSL / ASL)", 
+        "English","Kiswahili","🤟 Sign Language (KSL / ASL)", 
         "Chinese (中文)", "French (Français)", "Spanish (Español)", 
         "Arabic (العربية)", "Hindi (हिन्दी)", "Portuguese (Português)", 
         "German (Deutsch)", "Japanese (日本語)", "Kinyarwanda", 
@@ -1679,5 +1689,144 @@ with tab5:
                 st.info("ℹ️ Bado hakuna rekodi za ada zilizohifadhiwa kwa darasa/shule hii.")
     else:
         st.info("ℹ️ Sehemu hii ya alama na ada ni kwa ajili ya Walimu, Wahadhiri, Wakuu wa Shule, Bursar, na Wazazi.")
+st.markdown("---")
+st.markdown("---")
+st.header("🌐 Google AI Study Hub & Neon Cloud Vault (Notes, Mitihani, YouTube Practicals & Inclusive Learning)")
+
+def save_to_neon_hub(country, level, profile, task_type, topic, content):
+    try:
+        conn = psycopg2.connect(st.secrets["DATABASE_URL"])
+        c = conn.cursor()
+        c.execute("""CREATE TABLE IF NOT EXISTS google_ai_study_vault (
+            id SERIAL PRIMARY KEY,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            country TEXT,
+            level TEXT,
+            student_profile TEXT,
+            task_type TEXT,
+            topic TEXT,
+            content TEXT
+        )""")
+        c.execute(
+            "INSERT INTO google_ai_study_vault (country, level, student_profile, task_type, topic, content) VALUES (%s, %s, %s, %s, %s, %s)",
+            (country, level, profile, task_type, topic, content)
+        )
+        conn.commit()
+        conn.close()
+        return True
+    except Exception as e:
+        st.error(f"⚠️ Neon Database Error: {e}")
+        return False
+
+def load_from_neon_hub():
+    try:
+        conn = psycopg2.connect(st.secrets["DATABASE_URL"])
+        c = conn.cursor()
+        c.execute("""CREATE TABLE IF NOT EXISTS google_ai_study_vault (
+            id SERIAL PRIMARY KEY,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            country TEXT,
+            level TEXT,
+            student_profile TEXT,
+            task_type TEXT,
+            topic TEXT,
+            content TEXT
+        )""")
+        conn.commit()
+        c.execute("SELECT id, created_at, country, level, student_profile, task_type, topic, content FROM google_ai_study_vault ORDER BY id DESC LIMIT 30")
+        rows = c.fetchall()
+        conn.close()
+        return rows
+    except Exception:
+        return []
+
+g_col1, g_col2, g_col3 = st.columns(3)
+with g_col1:
+    g_country = st.selectbox("🌍 Chagua Nchi (Country Curriculum):", [
+        "Kenya (CBC / CBE & 8-4-4 KCSE)",
+        "Uganda (NCDC & UNEB PLE/UCE/UACE)",
+        "Tanzania (TIE & NECTA)",
+        "Rwanda (REB & NESA)",
+        "Nigeria (NERDC & WAEC/NECO)",
+        "South Africa (CAPS & Matric)",
+        "United Kingdom (GCSE / A-Level)",
+        "United States (Common Core / AP)",
+        "Other Country / International"
+    ], key="g_cntry")
+with g_col2:
+    g_level = st.selectbox("🎓 Ngazi ya Masomo:", [
+        "Primary School (Grade 1–6 / P1–P7)",
+        "Junior & Secondary School (Grade 7–12 / Form 1–4 / S1–S6)",
+        "TVET / Technical College",
+        "University (Undergraduate / Postgraduate)"
+    ], key="g_lvl")
+with g_col3:
+    g_profile = st.selectbox("🧠 Aina ya Mwanafunzi:", [
+        "Standard Learner (Mwanafunzi wa Kawaida)",
+        "Deaf / Hard-of-Hearing (Maelezo ya Kuona & Michoro)",
+        "Slow Learner (Hatua kwa Hatua & Mifano Rahisi)"
+    ], key="g_prof")
+
+g_task = st.radio("📌 Unataka Google AI Ikutengenezee Nini?", [
+    "📖 Notes Kamili + Maelezo Rahisi + Video ya Practical (YouTube)",
+    "📝 Mtihani Halisi (Exam Paper + Marking Scheme)",
+    "📅 Ratiba ya Masomo / Mtihani Kiotomatiki (Auto-Timetable)",
+    "🎥 Link ya Mkutano wa Shule (Google Meet)"
+], horizontal=True)
+
+g_topic = st.text_input("✍️ Andika Somo na Mada (au Muda wa Mkutano):", key="g_tpc_in")
+
+if st.button("🚀 Tengeneza Kwa Google Gemini & Hifadhi Kwenye Neon", use_container_width=True):
+    if not g_topic.strip():
+        st.warning("⚠️ Tafadhali andika somo na mada kwanza.")
+    else:
+        with st.spinner("🧠 Google Gemini inaandaa maudhui na kuhifadhi kwenye Neon PostgreSQL..."):
+            if "Google Meet" in g_task:
+                cal_q = urllib.parse.quote(g_topic.strip())
+                meet_info = f"Mkutano: {g_topic}\nGoogle Meet: https://google.com Calendar: https://google.com{cal_q}"
+                save_to_neon_hub(g_country, g_level, g_profile, g_task, g_topic, meet_info)
+                st.success(f"✅ Mkutano wa **{g_topic}** umehifadhiwa kwenye Neon!")
+                st.markdown("- 🎥 **Anzisha Mkutano Papo Hapo:** [Fungua Google Meet Moja Kwa Moja](https://google.com)")
+                st.markdown(f"- 📅 **Weka Kwenye Kalenda ya Walimu/Wazazi:** [Panga Kwenye Google Calendar](https://google.com{cal_q})")
+            else:
+                prompt_g = f"""You are an expert educator for {g_country} at {g_level} level.
+                Student Learning Profile: {g_profile}.
+                Task: {g_task}.
+                Subject & Topic: {g_topic}.
+                Instructions:
+                - Follow the official syllabus and exam board standards of {g_country}.
+                - If profile is Deaf / Hard-of-Hearing: use clear visual tables, structured bullet points, labeled text diagrams, and visual steps without relying on audio cues.
+                - If profile is Slow Learner: break down every concept into small, simple steps with everyday examples and quick check questions.
+                - If generating an Exam: provide Section A, Section B, and a full Marking Scheme at the end.
+                - If generating Notes: provide clear notes, real-world examples, and a step-by-step AI explanation."""
+                ai_out = ask_google_gemini(prompt_g)
+                if save_to_neon_hub(g_country, g_level, g_profile, g_task, g_topic, ai_out):
+                    st.success("☁️ Imehifadhiwa kwenye Neon PostgreSQL (haitapotea ukifanya Reboot)!")
+                st.markdown(ai_out)
+                if "Notes" in g_task:
+                    try:
+                        img_results = list(DDGS().images(f"{g_topic} labeled diagram educational", max_results=3))
+                        if img_results:
+                            st.markdown(f"#### 🖼️ Michoro & Picha za {g_topic}")
+                            img_cols = st.columns(len(img_results))
+                            for idx_img, im in enumerate(img_results):
+                                with img_cols[idx_img]:
+                                    st.image(im["image"], caption=im.get("title", g_topic)[:55], use_container_width=True)
+                    except Exception:
+                        pass
+                yt_q = urllib.parse.quote(f"{g_topic} practical experiment tutorial")
+                st.info(f"🎬 **Tazama Video za Vitendo (YouTube Practicals) za {g_topic}:** [Fungua Video za Practical Kwenye YouTube](https://youtube.com{yt_q})")
+
+with st.expander("☁️ Fungua Notes, Mitihani & Ratiba Zilizohifadhiwa Kwenye Neon Database", expanded=False):
+    neon_items = load_from_neon_hub()
+    if neon_items:
+        for item_id, c_at, cntry, lvl, prof, t_type, tpc, cnt in neon_items:
+            st.markdown(f"**#{item_id} | {tpc}** — *{cntry}* | `{lvl}` | `{prof}` ({str(c_at)[:16]})")
+            with st.container():
+                st.markdown(cnt)
+            st.markdown("---")
+    else:
+        st.info("Bado hakuna notes au mitihani iliyohifadhiwa kwenye Neon. Tengeneza ya kwanza hapo juu!")
+        
 
                         
