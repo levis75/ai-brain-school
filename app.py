@@ -18,6 +18,7 @@ import urllib.parse
 
 GEMINI_KEY = st.secrets.get("GEMINI_API_KEY", "")
 gemini_client = genai.Client(api_key=GEMINI_KEY) if GEMINI_KEY else None
+def tafuta_vyanzo_mtandaoni(mada):
 def ask_google_gemini(prompt_text):
     vyanzo = tafuta_vyanzo_mtandaoni(prompt_text[:100])
 
