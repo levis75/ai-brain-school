@@ -1,12 +1,9 @@
 streamlit
-groq
 google-genai
+groq
 ddgs
-duckduckgo-search
 psycopg2-binary
-SpeechRecognition
-gTTS
-pydub
+
 
 
 
