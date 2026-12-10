@@ -12,21 +12,40 @@ import sqlite3
 import datetime
 import base64
 from google import genai
-import urllib.parse
+from groq import Groq
+import streamlit as st
 
-gemini_client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
+GEMINI_KEY = st.secrets.get("GEMINI_API_KEY", "")
+gemini_client = genai.Client(api_key=GEMINI_KEY) if GEMINI_KEY else None
 
 def ask_google_gemini(prompt_text):
-    for m_name in ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"]:
-        try:
-            resp = gemini_client.models.generate_content(model=m_name, contents=prompt_text)
-            if resp and resp.text:
-                return resp.text
-        except Exception:
-            continue
-    return "Imeshindwa kuunganisha na Google Gemini sasa hivi. Hakikisha GEMINI_API_KEY iko sahihi kwenye Secrets."
-    
-
+    if gemini_client:
+        for m_name in ["gemini-flash-latest", "gemini-2.5-flash", "gemini-2.0-flash"]:
+            try:
+                resp = gemini_client.models.generate_content(
+                    model=m_name,
+                    contents=prompt_text
+                )
+                if resp and resp.text:
+                    return resp.text
+            except Exception:
+                continue
+    try:
+        groq_c = Groq(api_key=st.secrets["GROQ_API_KEY"])
+        avail = [
+            m.id for m in groq_c.models.list().data
+            if "whisper" not in m.id.lower() and "guard" not in m.id.lower()
+        ]
+        m_id = next((m for m in avail if "llama" in m.lower() or "gpt" in m.lower()), avail[0])
+        r = groq_c.chat.completions.create(
+            model=m_id,
+            messages=[{"role": "user", "content": prompt_text}],
+            temperature=0.3,
+            max_tokens=2000
+        )
+        return r.choices[0].message.content
+    except Exception as e:
+        return f"⚠️ Hitilafu ya AI: {e}"
 def get_neon_conn():
     if not HAS_PG:
         return None
