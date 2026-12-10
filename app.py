@@ -11,6 +11,22 @@ import hashlib
 import sqlite3
 import datetime
 import base64
+try:
+    import psycopg2
+    HAS_PG = True
+except ImportError:
+    HAS_PG = False
+
+def get_neon_conn():
+    if not HAS_PG:
+        return None
+    try:
+        url = st.secrets.get("NEON_DATABASE_URL", "")
+        return psycopg2.connect(url) if url.strip() else None
+    except Exception:
+        return None
+
+NEON_ONLINE = get_neon_conn() is not None
 # =====================================
 # 1. PAGE CONFIGURATION & BACKGROUND
 # =====================================
@@ -281,6 +297,11 @@ if not st.session_state.logged_in:
                 st.session_state.messages = load_history(input_name)
                 st.rerun()
     st.stop()
+    st.markdown("### ⚡ Hali ya Mfumo")
+    s1, s2 = st.columns(2)
+    s1.success("🟢 Groq AI") if groq_api_key else s1.error("🔴 Groq AI")
+    s2.success("🟢 Neon DB") if NEON_ONLINE else s2.warning("🟡 Local DB")
+
 # =====================================
 # 5. MAIN APP (BAADA YA KUINGIA)
 # =====================================
@@ -717,6 +738,19 @@ def tengeneza_pdf_rasmi(shule, exam_title, mtu_jina, mtu_cheo, curr_text, lvl_te
             os.remove(tmp_path)
         except Exception:
             pass
+        st.subheader("🌐 Matokeo ya Google (Notes, Vitabu & Mitihani)")
+        google_url = f"https://google.com{doc['topic'].replace(' ', '+')}+{level.replace(' ', '+')}+notes+past+papers+pdf"
+        st.markdown(f"👉 **[Fungua Utafutaji wa Moja kwa Moja Kwenye Google]({google_url})**")
+
+        try:
+            with DDGS() as ddgs:
+                web_res = list(ddgs.text(f"{doc['topic']} {level} {curriculum.split('(')[0]} notes past papers pdf", max_results=5))
+            for item in web_res:
+                if item.get("href"):
+                    st.markdown(f"- 📄 **[{item['title']}]({item['href']})** — {item['body'][:120]}...")
+        except Exception:
+            pass
+            
     pdf.set_text_color(255, 255, 255)
     pdf.set_font("Helvetica", "B", 16)
     pdf.set_y(6)
