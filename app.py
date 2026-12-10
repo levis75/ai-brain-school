@@ -1835,7 +1835,16 @@ if st.button("🚀 Tengeneza Kwa Google Gemini & Hifadhi Kwenye Neon", use_conta
                 st.markdown(ai_out)
                 if "Notes" in g_task:
                     try:
-                        img_results = list(DDGS().images(f"{g_topic} labeled diagram educational", max_results=3))
+                        import re
+                        clean_g_topic = re.sub(r'\b(paper\s*\d+|kcse|cbc|notes|exam|past\s*papers?)\b', '', g_topic, flags=re.IGNORECASE).strip()
+                        if not clean_g_topic:
+                            clean_g_topic = g_topic
+                        img_results = list(DDGS().images(
+                            f"{clean_g_topic} labeled diagram textbook illustration",
+                            region="wt-wt",
+                            safesearch="strict",
+                            max_results=3
+                        ))
                         if img_results:
                             st.markdown(f"#### 🖼️ Michoro & Picha za {g_topic}")
                             img_cols = st.columns(len(img_results))
@@ -1846,7 +1855,6 @@ if st.button("🚀 Tengeneza Kwa Google Gemini & Hifadhi Kwenye Neon", use_conta
                         pass
                 yt_q = urllib.parse.quote(f"{g_topic} practical experiment tutorial")
                 st.info(f"🎬 **Tazama Video za Vitendo (YouTube Practicals) za {g_topic}:** [Fungua Video za Practical Kwenye YouTube](https://youtube.com{yt_q})")
-
 with st.expander("☁️ Fungua Notes, Mitihani & Ratiba Zilizohifadhiwa Kwenye Neon Database", expanded=False):
     neon_items = load_from_neon_hub()
     if neon_items:
