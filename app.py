@@ -50,11 +50,21 @@ def get_neon_conn():
     if not HAS_PG:
         return None
     try:
-        url = st.secrets.get("NEON_DATABASE_URL", "")
-        return psycopg2.connect(url) if url.strip() else None
+    import psycopg2
+    HAS_PG = True
+except ImportError:
+    HAS_PG = False
+
+def get_neon_conn():
+    if not HAS_PG:
+        return None
+    db_url = st.secrets.get("DATABASE_URL") or st.secrets.get("DATABASE_URL_POOLED")
+    if not db_url:
+        return None
+    try:
+        return psycopg2.connect(db_url)
     except Exception:
         return None
-
 NEON_ONLINE = get_neon_conn() is not None
 # =====================================
 # 1. PAGE CONFIGURATION & BACKGROUND
