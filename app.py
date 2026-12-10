@@ -14,6 +14,7 @@ import base64
 from google import genai
 from groq import Groq
 import streamlit as st
+import urllib.parse
 
 GEMINI_KEY = st.secrets.get("GEMINI_API_KEY", "")
 gemini_client = genai.Client(api_key=GEMINI_KEY) if GEMINI_KEY else None
