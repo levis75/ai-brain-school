@@ -209,12 +209,13 @@ CRITICAL INSTRUCTIONS:
         groq_c = Groq(api_key=st.secrets["GROQ_API_KEY"])
         bad_words = ("whisper", "guard", "orpheus", "tts", "audio", "vision", "playai")
         avail = [m.id for m in groq_c.models.list().data if not any(w in m.id.lower() for w in bad_words)]
-        m_id = next((m for m in avail if "llama" in m.lower() or "qwen" in m.lower() or "gemma" in m.lower()), avail[0])
+        # Chagua Llama kwanza kwa kuwa ina kikomo kikubwa zaidi kuliko Qwen
+        m_id = next((m for m in avail if "llama" in m.lower()), avail[0])
         r = groq_c.chat.completions.create(
             model=m_id,
             messages=[{"role": "user", "content": full_prompt}],
             temperature=0.3,
-            max_tokens=2048
+            max_tokens=950
         )
         return r.choices[0].message.content
     except Exception as e:
