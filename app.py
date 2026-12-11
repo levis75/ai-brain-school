@@ -34,7 +34,7 @@ input, textarea, div[data-baseweb="select"] > div {
     border-radius: 10px !important;
 }
 .stButton > button {
-.stButton > button, [data-testid="stDownloadButton"] > button, [data-testid="stFormSubmitButton"] > button {
+button[kind="primary"], button[kind="secondary"], .stButton > button, [data-testid="stDownloadButton"] > button, [data-testid="stFormSubmitButton"] > button {
     background: linear-gradient(90deg, #2563EB 0%, #06B6D4 100%) !important;
     color: #FFFFFF !important;
     border: none !important;
@@ -193,8 +193,11 @@ CRITICAL INSTRUCTIONS:
 
     try:
         groq_c = Groq(api_key=st.secrets["GROQ_API_KEY"])
+        bad_words = ("whisper", "guard", "orpheus", "tts", "audio", "vision", "playai")
+        avail = [m.id for m in groq_c.models.list().data if not any(w in m.id.lower() for w in bad_words)]
+        m_id = next((m for m in avail if "llama" in m.lower() or "qwen" in m.lower() or "gemma" in m.lower()), avail[0])
         r = groq_c.chat.completions.create(
-            model="llama-3.3-70b-versatile",
+            model=m_id,
             messages=[{"role": "user", "content": full_prompt}],
             temperature=0.3,
             max_tokens=2048
@@ -202,8 +205,6 @@ CRITICAL INSTRUCTIONS:
         return r.choices[0].message.content
     except Exception as e:
         return f"⚠️ Hitilafu ya AI / AI Error: {e}"
-
-def fetch_youtube_videos(topic, max_vids=2):
     videos = []
     try:
         with DDGS() as ddgs:
@@ -221,7 +222,7 @@ def fetch_topic_diagrams(topic, max_imgs=3):
         clean_t = topic
     try:
         with DDGS() as ddgs:
-            return list(ddgs.images(f"{clean_t} science laboratory diagram anatomy architecture -coloring -cartoon", region="wt-wt", safesearch="strict", max_results=max_imgs))
+            return list(ddgs.images(f"{clean_t} school textbook labeled diagram", region="wt-wt", safesearch="strict", max_results=max_imgs))
     except Exception:
         return []
 if "user" not in st.session_state:
