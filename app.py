@@ -34,6 +34,7 @@ input, textarea, div[data-baseweb="select"] > div {
     border-radius: 10px !important;
 }
 .stButton > button {
+.stButton > button, [data-testid="stDownloadButton"] > button, [data-testid="stFormSubmitButton"] > button {
     background: linear-gradient(90deg, #2563EB 0%, #06B6D4 100%) !important;
     color: #FFFFFF !important;
     border: none !important;
@@ -192,10 +193,8 @@ CRITICAL INSTRUCTIONS:
 
     try:
         groq_c = Groq(api_key=st.secrets["GROQ_API_KEY"])
-        avail = [m.id for m in groq_c.models.list().data if "whisper" not in m.id.lower() and "guard" not in m.id.lower()]
-        m_id = next((m for m in avail if "llama-3.3" in m.lower() or "70b" in m.lower()), avail[0])
         r = groq_c.chat.completions.create(
-            model=m_id,
+            model="llama-3.3-70b-versatile",
             messages=[{"role": "user", "content": full_prompt}],
             temperature=0.3,
             max_tokens=2048
@@ -216,14 +215,13 @@ def fetch_youtube_videos(topic, max_vids=2):
     except Exception:
         pass
     return videos
-
 def fetch_topic_diagrams(topic, max_imgs=3):
-    clean_t = re.sub(r'\b(make\s*a|write\s*a|create\s*a|project|paper\s*\d+|kcse|cbc|notes|exam|past\s*papers?|form\s*\d+|grade\s*\d+)\b', '', topic, flags=re.IGNORECASE).strip()
+    clean_t = re.sub(r'\b(make\s*a|write\s*a|create\s*a|project|practical|paper\s*\d+|kcse|cbc|notes|exam|past\s*papers?|form\s*\d+|grade\s*\d+)\b', '', topic, flags=re.IGNORECASE).strip()
     if not clean_t:
         clean_t = topic
     try:
         with DDGS() as ddgs:
-            return list(ddgs.images(f"{clean_t} labeled diagram textbook illustration", region="wt-wt", safesearch="strict", max_results=max_imgs))
+            return list(ddgs.images(f"{clean_t} science laboratory diagram anatomy architecture -coloring -cartoon", region="wt-wt", safesearch="strict", max_results=max_imgs))
     except Exception:
         return []
 if "user" not in st.session_state:
