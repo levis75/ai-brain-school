@@ -189,7 +189,17 @@ STRICT RULES:
 
     gemini_err = ""
     if gemini_client:
-        for model_id in ["gemini-2.5-flash", "gemini-flash-latest", "gemini-2.0-flash"]:
+        # Tumia models mpya za Gemini (3.8, 3.5, 3.0) + auto-list kutoka API
+        candidate_models = ["gemini-3.8-flash", "gemini-3.8-pro", "gemini-3.5-flash", "gemini-3.0-flash", "gemini-flash-latest"]
+        try:
+            for m in gemini_client.models.list():
+                m_short = m.name.replace("models/", "")
+                if "gemini" in m_short and "flash" in m_short and m_short not in candidate_models:
+                    candidate_models.append(m_short)
+        except Exception:
+            pass
+
+        for model_id in candidate_models:
             try:
                 resp = gemini_client.models.generate_content(model=model_id, contents=full_prompt)
                 if resp and resp.text:
@@ -200,11 +210,13 @@ STRICT RULES:
 
     try:
         groq_c = Groq(api_key=st.secrets["GROQ_API_KEY"])
+        bad_words = ("whisper", "guard", "orpheus", "tts", "audio", "vision", "playai")
+        avail = [m.id for m in groq_c.models.list().data if not any(w in m.id.lower() for w in bad_words)]
         r = groq_c.chat.completions.create(
-            model="llama-3.1-8b-instant",
+            model=avail[0],
             messages=[{"role": "user", "content": full_prompt}],
             temperature=0.3,
-            max_tokens=3000
+            max_tokens=950
         )
         return r.choices[0].message.content
     except Exception as e:
