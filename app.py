@@ -170,56 +170,45 @@ def live_web_search(query, country_name=""):
         return "\n".join([f"- {r.get('title', '')}: {r.get('body', '')}" for r in res]) if res else ""
     except Exception:
         return ""
-
 def generate_ai_content(user_prompt, system_role="Expert Educator", country_ctx="", curr_ctx="", level_ctx="", lang_pref="Auto-Detect (Match User Input)"):
-    sources = live_web_search(user_prompt[:100], country_ctx)
+    sources = live_web_search(user_prompt[:80], country_ctx)
     lang_rule = (
-        "Detect the exact language used in 'User Request' (English, Kiswahili, French, Arabic, Chinese, Spanish, German, etc.) and write 100% of your response in that exact language."
+        "Detect the exact language used in 'User Request' (English, Kiswahili, etc.) and write 100% of your response in that exact language."
         if lang_pref == "Auto-Detect (Match User Input)"
-        else f"Write 100% of your response in {lang_pref}, unless the user explicitly asks for another language inside their request."
+        else f"Write 100% of your response in {lang_pref}."
     )
 
-    full_prompt = f"""Role: {system_role} at AI Brain School Global.
-Target Country: {country_ctx}
-Official Curriculum / Exam Board: {curr_ctx}
-Academic Level: {level_ctx}
+    full_prompt = f"""Role: {system_role} ({country_ctx} - {curr_ctx}, Level: {level_ctx}).
+Web Context: {sources}
+Task: {user_prompt}
 
-Live Web References:
-{sources}
+STRICT RULES:
+1. {lang_rule}
+2. NEVER skip or summarize questions. Write out EVERY question completely from Question 1 onwards, including sub-questions (a, b, i, ii), exact marks e.g. (2 marks), dotted answer lines (....................), and a complete Marking Scheme at the end.
+3. Use clear markdown headings and tables."""
 
-User Request:
-{user_prompt}
-
-CRITICAL INSTRUCTIONS:
-1. STRICT COUNTRY & LEVEL ALIGNMENT: Tailor all terminology, grading systems, examples, standards, and syllabus structure strictly to {country_ctx} ({curr_ctx}) at the {level_ctx} level.
-2. STRICT LANGUAGE RULE: {lang_rule} (If responding in Kiswahili, use standard academic Kiswahili).
-3. NO PLACEHOLDERS OR MOCKS: Generate complete, real, ready-to-use academic work (full notes, full tables for Schemes of Work/Lesson Plans, complete exam papers with marking schemes, or full university/secondary project documentation and code).
-4. Format clearly with markdown headings, bullet points, and structured tables."""
-
+    gemini_err = ""
     if gemini_client:
         for model_id in ["gemini-2.5-flash", "gemini-flash-latest", "gemini-2.0-flash"]:
             try:
                 resp = gemini_client.models.generate_content(model=model_id, contents=full_prompt)
                 if resp and resp.text:
                     return resp.text
-            except Exception:
+            except Exception as e:
+                gemini_err = str(e)
                 continue
 
     try:
         groq_c = Groq(api_key=st.secrets["GROQ_API_KEY"])
-        bad_words = ("whisper", "guard", "orpheus", "tts", "audio", "vision", "playai")
-        avail = [m.id for m in groq_c.models.list().data if not any(w in m.id.lower() for w in bad_words)]
-        # Chagua Llama kwanza kwa kuwa ina kikomo kikubwa zaidi kuliko Qwen
-        m_id = next((m for m in avail if "llama" in m.lower()), avail[0])
         r = groq_c.chat.completions.create(
-            model=m_id,
+            model="llama-3.1-8b-instant",
             messages=[{"role": "user", "content": full_prompt}],
             temperature=0.3,
-            max_tokens=950
+            max_tokens=3000
         )
         return r.choices[0].message.content
     except Exception as e:
-        return f"⚠️ Hitilafu ya AI / AI Error: {e}"
+        return f"⚠️ Hitilafu ya AI:\n- Gemini: {gemini_err}\n- Groq: {e}"
 def fetch_youtube_videos(topic, max_vids=2):
     videos = []
     try:
@@ -251,22 +240,19 @@ def fetch_topic_diagrams(topic, max_imgs=3):
             return list(ddgs.images(f"{clean_t} diagram apparatus anatomy structure wikimedia", region="wt-wt", safesearch="strict", max_results=max_imgs))
     except Exception:
         return []
-
 def fetch_web_resources(query, country_name=""):
-    """Inatafuta PDF, vitabu, notes, schemes, projects, na past papers halisi mtandaoni."""
     links = []
     try:
         with DDGS() as ddgs:
-            res = list(ddgs.text(f"{query} {country_name} pdf OR teacher.co.ke OR knec OR kicd", max_results=4))
+            res = list(ddgs.text(f"{query} {country_name} teacher.co.ke OR knec OR past paper", max_results=4))
         for r in res:
             title = r.get("title", "")
             href = r.get("href", "")
-            if href:
+            if href and "wikipedia.org" not in href:
                 links.append((title, href))
     except Exception:
         pass
     return links
-
 if "user" not in st.session_state:
     st.session_state.user = None
 if st.session_state.user is None:
@@ -382,7 +368,7 @@ with t1:
     if st.button("🚀 Generate Teaching Resource", key="t1_btn", use_container_width=True):
         if t_topic.strip():
             with st.spinner("Google AI inatafuta nyenzo halisi mtandaoni & kuandaa kazi yako..."):
-                web_links = fetch_web_resources(f"{doc_type} {t_topic}", active_country)
+                web_links = fetch_web_resources(t_topic, active_country)
                 if web_links:
                     st.info("🌐 **Nyenzo & PDF Halisi Kutoka Mtandaoni (Vyanzo vya Ziada):**")
                     for w_title, w_url in web_links:
