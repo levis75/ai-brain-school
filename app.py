@@ -248,12 +248,27 @@ def fetch_topic_diagrams(topic, max_imgs=3):
         clean_t = topic
     try:
         with DDGS() as ddgs:
-            return list(ddgs.images(f"{clean_t} school textbook labeled diagram", region="wt-wt", safesearch="strict", max_results=max_imgs))
+            return list(ddgs.images(f"{clean_t} diagram apparatus anatomy structure wikimedia", region="wt-wt", safesearch="strict", max_results=max_imgs))
     except Exception:
         return []
+
+def fetch_web_resources(query, country_name=""):
+    """Inatafuta PDF, vitabu, notes, schemes, projects, na past papers halisi mtandaoni."""
+    links = []
+    try:
+        with DDGS() as ddgs:
+            res = list(ddgs.text(f"{query} {country_name} pdf OR teacher.co.ke OR knec OR kicd", max_results=4))
+        for r in res:
+            title = r.get("title", "")
+            href = r.get("href", "")
+            if href:
+                links.append((title, href))
+    except Exception:
+        pass
+    return links
+
 if "user" not in st.session_state:
     st.session_state.user = None
-
 if st.session_state.user is None:
     st.title("🎓 AI Brain School Global")
     st.subheader("Global Digital Education Platform (Primary to University) — Login or Register")
@@ -366,14 +381,34 @@ with t1:
     t_topic = st.text_input("Enter Subject/Course, Topic, and Duration (in any language):", key="t1_input")
     if st.button("🚀 Generate Teaching Resource", key="t1_btn", use_container_width=True):
         if t_topic.strip():
-            with st.spinner("Google AI is generating curriculum-aligned materials..."):
-                prompt = f"Create a complete, ready-to-use {doc_type}. Topic & Details: {t_topic}"
-                out = generate_ai_content(prompt, "Senior Curriculum Developer & Master Educator", active_country, curriculum, level, language_pref)
+            with st.spinner("Google AI inatafuta nyenzo halisi mtandaoni & kuandaa kazi yako..."):
+                web_links = fetch_web_resources(f"{doc_type} {t_topic}", active_country)
+                if web_links:
+                    st.info("🌐 **Nyenzo & PDF Halisi Kutoka Mtandaoni (Vyanzo vya Ziada):**")
+                    for w_title, w_url in web_links:
+                        st.markdown(f"- 🔗 [{w_title}]({w_url})")
+
+                extra_format = (
+                    "Format strictly like an official National Exam Paper with Exam Header, numbered questions, exact mark allocations like (1 mark), (2 marks), dotted answer lines (..........), and a Marking Scheme at the end."
+                    if "Exam Paper" in doc_type else
+                    "Format with complete structured tables, clear headings, local examples, and ready-to-use classroom/academic details."
+                )
+                prompt = f"Create a complete, ready-to-use {doc_type}. Topic & Details: {t_topic}. {extra_format}"
+                out = generate_ai_content(prompt, "Senior National Exam Setter & Curriculum Developer", active_country, curriculum, level, language_pref)
                 save_to_vault(user["email"], f"Teacher Assistant ({active_country})", t_topic, out)
                 st.markdown(out)
-                st.download_button("📥 Download Document (.txt)", data=out, file_name="Teacher_Resource.txt")
+
+                q_imgs = fetch_topic_diagrams(t_topic, max_imgs=3)
+                if q_imgs:
+                    st.markdown(f"#### 🖼️ Michoro & Vielelezo ({t_topic})")
+                    d_cols = st.columns(len(q_imgs))
+                    for idx_d, im_d in enumerate(q_imgs):
+                        with d_cols[idx_d]:
+                            st.image(im_d["image"], caption=im_d.get("title", t_topic)[:45], use_container_width=True)
+
+                st.download_button("📥 Download Document (.txt)", data=out, file_name="AI_Brain_School_Work.txt")
                 st.download_button(
-                    "📄 Pakua Kama Word (.docx)",
+                    "📄 Pakua Kama Word (.docx) Tayari Ku-Print",
                     data=make_docx_bytes(f"{doc_type}: {t_topic}", out),
                     file_name="AI_Brain_School_Work.docx",
                     mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document"
