@@ -6,7 +6,19 @@ import urllib.parse
 import hashlib
 import base64
 import re
-
+from io import BytesIO
+from docx import Document
+def make_docx_bytes(title_text, body_text):
+    doc = Document()
+    doc.add_heading("AI Brain School Global", level=0)
+    doc.add_heading(title_text, level=1)
+    for line in body_text.split("\n"):
+        clean_line = line.replace("**", "").replace("###", "").replace("##", "").strip()
+        if clean_line:
+            doc.add_paragraph(clean_line)
+    buf = BytesIO()
+    doc.save(buf)
+    return buf.getvalue()
 try:
     import psycopg2
     HAS_PG = True
@@ -333,15 +345,14 @@ with st.sidebar:
 
 st.title("🎓 AI Brain School Global")
 st.caption(f"**{active_country}** | **{curriculum}** | **{level}** | Language: **{language_pref}**")
-
-t1, t2, t3, t4, t5 = st.tabs([
+t1, t2, t3, t4, t5, t6 = st.tabs([
     "👨‍🏫 1. Teacher Assistant",
     "🎓 2. Personal Tutor",
     "📊 3. Exam & Grading",
     "📚 4. Digital Library & Practicals",
-    "🧭 5. Career Guidance"
+    "🧭 5. Career Guidance",
+    "🛡️ 6. Admin Dashboard"
 ])
-
 with t1:
     st.subheader("👨‍🏫 AI Teacher & Lecturer Assistant")
     doc_type = st.selectbox("Select Resource to Generate:", [
@@ -360,9 +371,14 @@ with t1:
                 save_to_vault(user["email"], f"Teacher Assistant ({active_country})", t_topic, out)
                 st.markdown(out)
                 st.download_button("📥 Download Document (.txt)", data=out, file_name="Teacher_Resource.txt")
+                st.download_button(
+                    "📄 Pakua Kama Word (.docx)",
+                    data=make_docx_bytes(f"{doc_type}: {t_topic}", out),
+                    file_name="AI_Brain_School_Work.docx",
+                    mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                )
         else:
             st.warning("Please enter a subject and topic first.")
-
 with t2:
     st.subheader("🎓 AI Personal Tutor (Step-by-Step Learning: Primary to University)")
     if "tutor_chat" not in st.session_state:
@@ -508,6 +524,45 @@ with t5:
                 st.download_button("📥 Download Career Guide (.txt)", data=c_out, file_name="Career_Guidance.txt")
         else:
             st.warning("Please enter your subjects or career interests first.")
+with t6:
+    st.subheader("🛡️ School & System Admin Dashboard (Live Neon Analytics)")
+    conn = get_db()
+    if conn:
+        try:
+            with conn.cursor() as cur:
+                cur.execute("SELECT COUNT(*) FROM school_users")
+                total_users = cur.fetchone()[0]
+                cur.execute("SELECT COUNT(*) FROM school_vault")
+                total_works = cur.fetchone()[0]
+                cur.execute("SELECT role, COUNT(*) FROM school_users GROUP BY role")
+                role_counts = cur.fetchall()
+                cur.execute("SELECT pillar, COUNT(*) FROM school_vault GROUP BY pillar ORDER BY COUNT(*) DESC")
+                pillar_counts = cur.fetchall()
+                cur.execute("SELECT full_name, email, role, created_at FROM school_users ORDER BY id DESC LIMIT 15")
+                recent_users = cur.fetchall()
+            conn.close()
+
+            c1, c2 = st.columns(2)
+            c1.metric("👥 Jumla ya Watumiaji (Total Users)", total_users)
+            c2.metric("📚 Kazi Zilizotengenezwa (Generated Works)", total_works)
+
+            st.markdown("#### 📊 Mgawanyo wa Watumiaji (Users by Role)")
+            for r_name, r_cnt in role_counts:
+                st.write(f"- **{r_name}:** {r_cnt}")
+
+            st.markdown("#### 📈 Matumizi ya Nguzo 5 (Usage by Pillar)")
+            for p_name, p_cnt in pillar_counts:
+                st.write(f"- **{p_name}:** {p_cnt} kazi")
+
+            with st.expander("📋 Orodha ya Watumiaji Waliosajiliwa Hivi Karibuni"):
+                for u_name, u_mail, u_role, u_dt in recent_users:
+                    st.write(f"👤 **{u_name}** ({u_role}) — `{u_mail}` | {str(u_dt)[:16]}")
+        except Exception as e:
+            conn.close()
+            st.error(f"Hitilafu kusoma takwimu: {e}")
+    else:
+        st.warning("Database haijaunganishwa.")
+        
                     
 
     
