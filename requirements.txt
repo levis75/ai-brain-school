@@ -3,6 +3,8 @@ google-genai
 groq
 ddgs
 psycopg2-binary
+python-docx
+
 
 
 
