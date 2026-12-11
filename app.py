@@ -33,13 +33,15 @@ input, textarea, div[data-baseweb="select"] > div {
     color: #0F172A !important;
     border-radius: 10px !important;
 }
-.stButton > button {
-button[kind="primary"], button[kind="secondary"], .stButton > button, [data-testid="stDownloadButton"] > button, [data-testid="stFormSubmitButton"] > button {
+.stButton button, [data-testid="stDownloadButton"] button, [data-testid="stFormSubmitButton"] button {
     background: linear-gradient(90deg, #2563EB 0%, #06B6D4 100%) !important;
     color: #FFFFFF !important;
     border: none !important;
     border-radius: 12px !important;
     font-weight: 700 !important;
+}
+.stButton button p, [data-testid="stDownloadButton"] button p, [data-testid="stFormSubmitButton"] button p {
+    color: #FFFFFF !important;
 }
 </style>
 """, unsafe_allow_html=True)
@@ -205,6 +207,7 @@ CRITICAL INSTRUCTIONS:
         return r.choices[0].message.content
     except Exception as e:
         return f"⚠️ Hitilafu ya AI / AI Error: {e}"
+def fetch_youtube_videos(topic, max_vids=2):
     videos = []
     try:
         with DDGS() as ddgs:
@@ -216,6 +219,16 @@ CRITICAL INSTRUCTIONS:
     except Exception:
         pass
     return videos
+
+def fetch_topic_diagrams(topic, max_imgs=3):
+    clean_t = re.sub(r'\b(make\s*a|write\s*a|create\s*a|project|practical|paper\s*\d+|kcse|cbc|notes|exam|past\s*papers?|form\s*\d+|grade\s*\d+)\b', '', topic, flags=re.IGNORECASE).strip()
+    if not clean_t:
+        clean_t = topic
+    try:
+        with DDGS() as ddgs:
+            return list(ddgs.images(f"{clean_t} diagram apparatus anatomy structure wikimedia", region="wt-wt", safesearch="strict", max_results=max_imgs))
+    except Exception:
+        return []
 def fetch_topic_diagrams(topic, max_imgs=3):
     clean_t = re.sub(r'\b(make\s*a|write\s*a|create\s*a|project|practical|paper\s*\d+|kcse|cbc|notes|exam|past\s*papers?|form\s*\d+|grade\s*\d+)\b', '', topic, flags=re.IGNORECASE).strip()
     if not clean_t:
